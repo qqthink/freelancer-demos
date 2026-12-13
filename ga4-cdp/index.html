@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='13'%3EGA4%3C/text%3E%3C/svg%3E" />
+  <title>Digital Analytics Strategy Deck — GA4, GTM, Data Layer &amp; CDP Architecture</title>
+  <meta name="description" content="Technically validated interactive presentation preview for Public Website & Authenticated Customer Portal measurement across GA4, GTM, Data Layer, and CDP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --shell: #0B1120;
+      --shell-card: #111827;
+      --slide-bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #475569;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --emerald: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      background: var(--shell);
+      color: #F8FAFC;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Presentation Chrome */
+    .deck-topbar {
+      background: #070C18;
+      border-bottom: 1px solid #1E293B;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .deck-brand { display: flex; align-items: center; gap: 12px; }
+    .deck-badge {
+      background: linear-gradient(135deg, #4F46E5, #0D9488);
+      color: #fff; font-weight: 700; font-size: 12px;
+      padding: 5px 10px; border-radius: 8px; letter-spacing: 0.04em;
+    }
+    .deck-title-wrap strong { display: block; font-size: 14.5px; color: #F8FAFC; }
+    .deck-title-wrap span { font-size: 11.5px; color: #94A3B8; }
+
+    .slide-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .slide-pill {
+      background: #131D31; color: #94A3B8; border: 1px solid #23324D;
+      padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .slide-pill:hover { color: #F8FAFC; border-color: #4F46E5; }
+    .slide-pill.active { background: #4F46E5; color: #FFFFFF; border-color: #6366F1; }
+
+    .deck-controls { display: flex; align-items: center; gap: 8px; }
+    .ctrl-btn {
+      background: #1E293B; color: #F8FAFC; border: 1px solid #334155;
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: #818CF8; }
+    .ctrl-btn.on { background: rgba(13, 148, 136, 0.2); border-color: #14B8A6; color: #5EEAD4; }
+
+    /* Main Slide Stage */
+    .stage {
+      max-width: 1220px;
+      margin: 22px auto 34px;
+      padding: 0 20px;
+    }
+    .slide-frame {
+      background: var(--slide-bg);
+      color: var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .slide { display: none; padding: 30px 34px 28px; min-height: 560px; }
+    .slide.active { display: block; }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .slide-num {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--indigo); margin-bottom: 4px;
+    }
+    .slide-header h1 { font-size: 26px; line-height: 1.2; color: var(--ink); }
+    .slide-header p { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 720px; }
+    .valid-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+
+    /* Slide 1 Layouts */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .kpi-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--indigo); margin-bottom: 6px; }
+    .kpi-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .kpi-card p { font-size: 12.8px; color: var(--muted); }
+    .surface-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .surface-box {
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: #fff;
+    }
+    .surface-box.portal { border-color: #C7D2FE; background: linear-gradient(180deg, #F5F7FF 0%, #FFFFFF 100%); }
+    .surface-box h4 { display: flex; align-items: center; justify-content: space-between; font-size: 15px; margin-bottom: 10px; }
+    .pill-mini { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--indigo-soft); color: var(--indigo); }
+    .pill-mini.teal { background: var(--teal-soft); color: var(--teal); }
+    .spec-ul { list-style: none; display: grid; gap: 7px; font-size: 13px; color: #334155; }
+    .spec-ul li { display: flex; gap: 8px; }
+    .spec-ul li b { color: var(--ink); }
+
+    /* Slide 2 Architecture Diagram */
+    .arch-layout { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 20px; align-items: start; }
+    .svg-stage {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .arch-node { cursor: pointer; transition: opacity 0.15s; }
+    .arch-node:hover rect.box { stroke-width: 2.5; }
+    .arch-inspector {
+      background: #0F172A; color: #F8FAFC; border-radius: 14px; padding: 18px;
+      border: 1px solid #1E293B;
+    }
+    .arch-inspector .insp-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #5EEAD4; font-weight: 700; margin-bottom: 6px; }
+    .arch-inspector h3 { font-size: 17px; margin-bottom: 8px; }
+    .arch-inspector p { font-size: 13px; color: #CBD5E1; margin-bottom: 12px; }
+    .arch-inspector ul { padding-left: 16px; font-size: 12.5px; color: #E2E8F0; display: grid; gap: 6px; }
+
+    /* Slide 3 DataLayer Explorer */
+    .dl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dl-tab {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .dl-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .dl-grid { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 18px; align-items: start; }
+    .code-card {
+      background: #0F172A; color: #E2E8F0; border-radius: 12px; overflow: hidden; border: 1px solid #1E293B;
+    }
+    .code-head {
+      background: #1E293B; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #94A3B8;
+    }
+    .copy-btn {
+      background: #4F46E5; color: #fff; border: none; padding: 4px 10px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:hover { background: #4338CA; }
+    pre.code-body {
+      padding: 16px; font-size: 12.2px; line-height: 1.55; overflow-x: auto; max-height: 360px; color: #E2E8F0;
+    }
+    .validator-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .validator-card h4 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .val-list { list-style: none; display: grid; gap: 8px; font-size: 12.5px; margin-bottom: 14px; }
+    .val-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .val-ok { color: var(--emerald); font-weight: 700; }
+    .gtm-snippet {
+      background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 11px; font-size: 12px; color: #334155;
+    }
+
+    /* Slide 4 Mapping Matrix */
+    .filter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .search-input {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; width: 280px; outline: none;
+    }
+    .search-input:focus { border-color: var(--indigo); }
+    .matrix-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: auto; max-height: 330px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); position: sticky; top: 0; }
+    .deliv-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    .deliv-item {
+      background: var(--indigo-soft); border: 1px solid #C7D2FE; border-radius: 10px; padding: 10px 12px; font-size: 12px;
+    }
+    .deliv-item strong { display: block; color: var(--indigo); font-size: 12.5px; }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      margin-top: 14px;
+      background: var(--shell-card);
+      border: 1px solid #23324D;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: block;
+    }
+    .notes-panel.hidden { display: none; }
+    .notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    .notes-body { font-size: 13.5px; color: #E2E8F0; line-height: 1.6; }
+
+    .slide-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #10B981; color: #052E16;
+      padding: 9px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 940px) {
+      .kpi-grid, .surface-compare, .arch-layout, .dl-grid, .deliv-strip { grid-template-columns: 1fr; }
+      .slide { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-topbar">
+    <div class="deck-brand">
+      <span class="deck-badge">GA4 · GTM · CDP</span>
+      <div class="deck-title-wrap">
+        <strong>Digital Measurement Strategy &amp; Architecture Preview</strong>
+        <span>Interactive 4-Slide Technical Sample (Editable PPTX / Slides + Speaker Notes + Appendix)</span>
+      </div>
+    </div>
+
+    <div class="slide-pills" id="slidePills">
+      <button class="slide-pill active" onclick="goSlide(0)">1. Strategy &amp; Surfaces</button>
+      <button class="slide-pill" onclick="goSlide(1)">2. Architecture &amp; Stitching</button>
+      <button class="slide-pill" onclick="goSlide(2)">3. DataLayer Schemas</button>
+      <button class="slide-pill" onclick="goSlide(3)">4. GTM → GA4 → CDP Matrix</button>
+    </div>
+
+    <div class="deck-controls">
+      <button class="ctrl-btn" onclick="stepSlide(-1)">← Prev</button>
+      <button class="ctrl-btn" onclick="stepSlide(1)">Next →</button>
+      <button class="ctrl-btn on" id="notesToggle" onclick="toggleNotes()">Speaker Notes: ON</button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="slide-frame">
+
+      <!-- SLIDE 1 -->
+      <section class="slide active" id="slide-0">
+        <div class="slide-header">
+          <div>
+            <div class="slide-num">Slide 01 / 04 · Executive Measurement Framework</div>
+            <h1>Unified Engagement Strategy: Public Website &amp; Logged-In Customer Portal</h1>
+            <p>Connecting anonymous acquisition journeys with authenticated portal behavior under strict Consent Mode v2 and zero-PII governance.</p>
+          </div>
+          <span class="valid-pill">✓ GA4 + Consent Mode v2 Validated</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-tag">01 · Content Consumption</div>
+            <h3>True Active Read Engagement</h3>
+            <p>Replaces noisy bounce rates with <strong>Page Visibility active read-time</strong> + tiered scroll milestones (25/50/75/90%) normalized by article word count.</p>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-tag">02 · Media &amp; Asset Utility</div>
+            <h3>Video Quartiles &amp; Enriched Downloads</h3>
+            <p>Captures HTML5/YouTube/Vimeo quartile completion (25–100%) and gated vs. public document downloads tied to <code>content_category</code>.</p>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-tag">03 · Discovery &amp; Navigation</div>
+            <h3>Search Intent &amp; Recirculation</h3>
+            <p>Flags <code>zero_result_flag = true</code> portal searches to uncover self-service gaps, plus structured navigation taxonomy (header, breadcrumb, related CTA).</p>
+          </div>
+        </div>
+
+        <div class="surface-compare">
+          <div class="surface-box">
+            <h4>Public Marketing Website <span class="pill-mini teal">Anonymous Surface</span></h4>
+            <ul class="spec-ul">
+              <li>• <span><b>Identity Key:</b> First-party GA4 <code>client_id</code> + CDP <code>anonymousId</code></span></li>
+              <li>• <span><b>Primary Goal:</b> Content discovery, video education, resource downloads, portal sign-in conversion</span></li>
+              <li>• <span><b>Consent Gate:</b> CMP fires default <code>denied</code> in EEA/UK; GTM Consent Mode v2 updates on choice</span></li>
+              <li>• <span><b>GA4 Stream:</b> Shared Web Data Stream tagged with <code>site_surface: "public_web"</code></span></li>
+            </ul>
+          </div>
+          <div class="surface-box portal">
+            <h4>Authenticated Customer Portal <span class="pill-mini">Identity-Stitched</span></h4>
+            <ul class="spec-ul">
+              <li>• <span><b>Identity Key:</b> Opaque IAM <code>user_id</code> (SHA-256 salted — <strong>never</strong> raw email/phone)</span></li>
+              <li>• <span><b>Stitching Moment:</b> <code>login_success</code> event bridges pre-login <code>client_id</code> to persistent <code>user_id</code></span></li>
+              <li>• <span><b>Account Context:</b> User-scoped dimensions <code>account_tier</code> &amp; <code>portal_role</code> synced from CDP</span></li>
+              <li>• <span><b>GA4 Stream:</b> Same Property (Blended Reporting Identity) tagged with <code>site_surface: "customer_portal"</code></span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" id="slide-1">
+        <div class="slide-header">
+          <div>
+            <div class="slide-num">Slide 02 / 04 · End-to-End Data Architecture</div>
+            <h1>Public-to-Portal Identity Stitching &amp; Server-Side Pipeline</h1>
+            <p>Click any architecture block below to inspect its exact technical controls, identity resolution rules, and QA checks.</p>
+          </div>
+          <span class="valid-pill">Interactive SVG Diagram</span>
+        </div>
+
+        <div class="arch-layout">
+          <div class="svg-stage">
+            <svg viewBox="0 0 740 390" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+                </marker>
+                <marker id="arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+                </marker>
+              </defs>
+
+              <!-- Column Labels -->
+              <text x="88" y="20" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1">1. DIGITAL SURFACES</text>
+              <text x="275" y="20" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1">2. TRACKING LAYER</text>
+              <text x="462" y="20" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1">3. SERVER GOVERNANCE</text>
+              <text x="645" y="20" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1">4. DESTINATIONS</text>
+
+              <!-- Arrows -->
+              <path d="M 164 96 L 200 142" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 164 252 L 200 202" stroke="#4F46E5" stroke-width="1.8" fill="none" marker-end="url(#arrIndigo)"/>
+              <path d="M 350 172 L 386 172" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 538 148 L 570 96" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 538 196 L 570 250" stroke="#0D9488" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 645 148 L 645 196" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+
+              <!-- Node 1: Public Website -->
+              <g class="arch-node" onclick="inspectNode('public')">
+                <rect class="box" x="14" y="44" width="150" height="106" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
+                <rect x="14" y="44" width="150" height="26" rx="12" fill="#CCFBF1"/>
+                <text x="89" y="61" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">Public Website</text>
+                <text x="26" y="88" fill="#0F172A" font-size="10.5" font-weight="600">• Anonymous client_id</text>
+                <text x="26" y="106" fill="#475569" font-size="10">• Scroll &amp; Read Timer</text>
+                <text x="26" y="122" fill="#475569" font-size="10">• Video &amp; Public PDFs</text>
+                <text x="26" y="138" fill="#475569" font-size="10">• CMP Consent Banner</text>
+              </g>
+
+              <!-- Node 2: Customer Portal -->
+              <g class="arch-node" onclick="inspectNode('portal')">
+                <rect class="box" x="14" y="198" width="150" height="114" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+                <rect x="14" y="198" width="150" height="26" rx="12" fill="#4F46E5"/>
+                <text x="89" y="215" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">Logged-In Portal</text>
+                <text x="26" y="242" fill="#1E1B4B" font-size="10.5" font-weight="600">• SHA-256 user_id</text>
+                <text x="26" y="260" fill="#312E81" font-size="10">• login_success stitch</text>
+                <text x="26" y="276" fill="#312E81" font-size="10">• Portal Search &amp; Docs</text>
+                <text x="26" y="292" fill="#312E81" font-size="10">• account_tier trait</text>
+              </g>
+
+              <!-- Identity Bridge Badge -->
+              <rect x="26" y="158" width="126" height="28" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+              <text x="89" y="176" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="700">↕ client_id ↔ user_id</text>
+
+              <!-- Node 3: DataLayer + Web GTM -->
+              <g class="arch-node" onclick="inspectNode('gtm')">
+                <rect class="box" x="200" y="96" width="150" height="154" rx="12" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+                <rect x="200" y="96" width="150" height="28" rx="12" fill="#0F172A"/>
+                <text x="275" y="114" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">DataLayer + Web GTM</text>
+                <text x="212" y="142" fill="#0F172A" font-size="10.5" font-weight="600">window.dataLayer</text>
+                <text x="212" y="160" fill="#475569" font-size="10">• Canonical Event Schema</text>
+                <text x="212" y="177" fill="#475569" font-size="10">• Consent Mode v2 Gate</text>
+                <text x="212" y="194" fill="#475569" font-size="10">• Event Settings Variable</text>
+                <text x="212" y="211" fill="#475569" font-size="10">• Custom Event Triggers</text>
+                <text x="212" y="228" fill="#0D9488" font-size="10" font-weight="600">→ First-Party Endpoint</text>
+              </g>
+
+              <!-- Node 4: Server-Side GTM -->
+              <g class="arch-node" onclick="inspectNode('sgtm')">
+                <rect class="box" x="386" y="106" width="152" height="134" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+                <rect x="386" y="106" width="152" height="28" rx="12" fill="#E0E7FF"/>
+                <text x="462" y="124" text-anchor="middle" fill="#3730A3" font-size="11" font-weight="700">Server GTM (sGTM)</text>
+                <text x="398" y="152" fill="#0F172A" font-size="10.5" font-weight="600">metrics.yourdomain.com</text>
+                <text x="398" y="170" fill="#475569" font-size="10">• PII Scrub / Redaction</text>
+                <text x="398" y="187" fill="#475569" font-size="10">• Schema Validation</text>
+                <text x="398" y="204" fill="#475569" font-size="10">• Server Cookie Hardening</text>
+                <text x="398" y="221" fill="#475569" font-size="10">• Dual Fan-Out Routing</text>
+              </g>
+
+              <!-- Node 5: GA4 + BigQuery -->
+              <g class="arch-node" onclick="inspectNode('ga4')">
+                <rect class="box" x="570" y="44" width="154" height="104" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+                <rect x="570" y="44" width="154" height="26" rx="12" fill="#FEF3C7"/>
+                <text x="647" y="61" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">GA4 + BigQuery</text>
+                <text x="582" y="88" fill="#0F172A" font-size="10.5" font-weight="600">• Blended User-ID</text>
+                <text x="582" y="105" fill="#475569" font-size="10">• Custom Dimensions</text>
+                <text x="582" y="121" fill="#475569" font-size="10">• Raw Event SQL Export</text>
+                <text x="582" y="137" fill="#475569" font-size="10">• Looker Studio BI</text>
+              </g>
+
+              <!-- Node 6: CDP -->
+              <g class="arch-node" onclick="inspectNode('cdp')">
+                <rect class="box" x="570" y="198" width="154" height="114" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+                <rect x="570" y="198" width="154" height="26" rx="12" fill="#059669"/>
+                <text x="647" y="215" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">CDP &amp; Activation</text>
+                <text x="582" y="242" fill="#064E3B" font-size="10.5" font-weight="600">Segment / RudderStack</text>
+                <text x="582" y="260" fill="#065F46" font-size="10">• Identity Graph Stitch</text>
+                <text x="582" y="276" fill="#065F46" font-size="10">• CRM / Lifecycle Sync</text>
+                <text x="582" y="292" fill="#065F46" font-size="10">• Content Personalization</text>
+              </g>
+
+              <!-- Bottom Legend -->
+              <rect x="14" y="336" width="710" height="40" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+              <text x="26" y="360" fill="#334155" font-size="10.2" font-weight="700">Privacy Guarantee:</text>
+              <text x="130" y="360" fill="#475569" font-size="9.8">Raw PII (email/phone) is strictly blocked from GA4; opaque SHA-256 user_id stitches Web → Portal → CDP safely.</text>
+            </svg>
+          </div>
+
+          <aside class="arch-inspector" id="archInspector"></aside>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" id="slide-2">
+        <div class="slide-header">
+          <div>
+            <div class="slide-num">Slide 03 / 04 · Technical Specification &amp; Schema Validation</div>
+            <h1>Validated <code>window.dataLayer.push()</code> Event Contracts</h1>
+            <p>Copyable, production-ready JSON payloads covering every required measurement pillar — validated against GA4 character, parameter, and PII constraints.</p>
+          </div>
+          <span class="valid-pill">✓ 0 Schema Violations</span>
+        </div>
+
+        <div class="dl-tabs" id="dlTabs">
+          <button class="dl-tab active" onclick="selectSchema('read', this)">Scroll + Active Read-Time</button>
+          <button class="dl-tab" onclick="selectSchema('video', this)">Video Quartiles</button>
+          <button class="dl-tab" onclick="selectSchema('download', this)">File Downloads</button>
+          <button class="dl-tab" onclick="selectSchema('search', this)">Site &amp; Portal Search</button>
+          <button class="dl-tab" onclick="selectSchema('nav', this)">Content Navigation</button>
+        </div>
+
+        <div class="dl-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="mono" id="schemaFilename">dataLayer_content_engagement.js</span>
+              <button class="copy-btn" onclick="copyCurrentSchema()">Copy JSON Payload</button>
+            </div>
+            <pre class="code-body mono" id="schemaCode"></pre>
+          </div>
+
+          <div class="validator-card">
+            <h4>GA4 &amp; GTM Technical Validation <span class="pill-mini teal" id="paramCountBadge">8 / 25 params</span></h4>
+            <ul class="val-list" id="valChecks"></ul>
+            <div class="gtm-snippet">
+              <strong style="display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--indigo);margin-bottom:4px;">GTM Trigger &amp; Tag Logic</strong>
+              <div id="gtmLogicText"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide" id="slide-3">
+        <div class="slide-header">
+          <div>
+            <div class="slide-num">Slide 04 / 04 · GTM → GA4 → CDP Governance &amp; Deliverables</div>
+            <h1>Event-to-Platform Mapping Matrix &amp; Editable Handoff Package</h1>
+            <p>Complete implementation blueprint mapping every GTM trigger to GA4 custom dimensions and CDP track/identify schemas.</p>
+          </div>
+          <span class="valid-pill">Ready for Engineering Handoff</span>
+        </div>
+
+        <div class="filter-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="dl-tab active" onclick="filterMatrix('all', this)">All Events (8)</button>
+            <button class="dl-tab" onclick="filterMatrix('Reading', this)">Reading &amp; Scroll</button>
+            <button class="dl-tab" onclick="filterMatrix('Media', this)">Media &amp; Files</button>
+            <button class="dl-tab" onclick="filterMatrix('Discovery', this)">Search &amp; Nav</button>
+            <button class="dl-tab" onclick="filterMatrix('Identity', this)">Portal Identity</button>
+          </div>
+          <input class="search-input" type="text" id="matrixSearch" placeholder="Filter events, params, or CDP traits..." oninput="renderMatrix()" />
+        </div>
+
+        <div class="matrix-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event Name (snake_case)</th>
+                <th>Surface</th>
+                <th>GTM Trigger &amp; Consent</th>
+                <th>GA4 Custom Parameters</th>
+                <th>CDP Destination Mapping</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+
+        <div class="deliv-strip">
+          <div class="deliv-item"><strong>1. Editable Slide Deck</strong>PowerPoint (.pptx) &amp; Google Slides — crisp vector diagrams</div>
+          <div class="deliv-item"><strong>2. Detailed Speaker Notes</strong>Executive talking points + engineering Q&amp;A per slide</div>
+          <div class="deliv-item"><strong>3. Tracking Plan (.xlsx)</strong>Full Event Dictionary, GA4 Custom Dimensions &amp; QA checklist</div>
+          <div class="deliv-item"><strong>4. Technical Appendix</strong>Copy-paste DataLayer JS + GTM JSON starter variables</div>
+        </div>
+      </section>
+
+      <div class="slide-footer">
+        <span>Digital Measurement Strategy · Public Website &amp; Customer Portal (GA4 / GTM / CDP)</span>
+        <span id="slideCounter">Slide 1 of 4 · Use ← → Arrow Keys</span>
+      </div>
+    </div>
+
+    <!-- SPEAKER NOTES PANEL -->
+    <div class="notes-panel" id="notesPanel">
+      <div class="notes-head">
+        <span>Presenter Speaker Notes — Slide <span id="notesSlideNum">1</span></span>
+        <span>Included in full editable deck deliverable</span>
+      </div>
+      <div class="notes-body" id="notesBody"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    let currentSlide = 0;
+    const TOTAL_SLIDES = 4;
+
+    const SPEAKER_NOTES = [
+      "Start by aligning stakeholders on WHY we unify both surfaces into a single GA4 property with a mandatory `site_surface` parameter (`public_web` vs. `customer_portal`). Point out that naive pageview duration fails whenever a customer leaves a portal tab open in the background — our active read-time heartbeat solves this cleanly while keeping zero PII in GA4.",
+      "Walk left-to-right across the pipeline. Emphasize the critical stitching moment: when a visitor logs into the customer portal, IAM passes an opaque SHA-256 `user_id` into `window.dataLayer`. Both GA4 (Blended Reporting Identity) and the CDP (`identify()` + `anonymousId`) stitch prior public content engagement to authenticated portal outcomes without exposing raw email addresses to Google Analytics.",
+      "Demonstrate that every payload adheres strictly to GA4 limits (max 40-char snake_case event & parameter names, <=25 parameters per event, <=100-char string values). Highlight two high-value engineering details: disabling GA4's default 90%-only scroll trigger to prevent double-counting, and logging `zero_result_flag` on site searches so content teams know exact knowledge-base gaps.",
+      "Close with operational handoff. Engineers do not get vague slide concepts — they receive an editable `.xlsx` Tracking Plan specifying exact GA4 Custom Dimension registrations (event vs. user scope), GTM Consent Mode v2 blocking rules, and CDP trait mappings, followed by DebugView + BigQuery row-count QA sign-off."
+    ];
+
+    function goSlide(idx) {
+      currentSlide = (idx + TOTAL_SLIDES) % TOTAL_SLIDES;
+      document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      document.querySelectorAll('.slide-pill').forEach((p, i) => p.classList.toggle('active', i === currentSlide));
+      document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} of ${TOTAL_SLIDES} · Use ← → Arrow Keys`;
+      document.getElementById('notesSlideNum').textContent = String(currentSlide + 1);
+      document.getElementById('notesBody').textContent = SPEAKER_NOTES[currentSlide];
+    }
+    function stepSlide(delta) { goSlide(currentSlide + delta); }
+
+    function toggleNotes() {
+      const p = document.getElementById('notesPanel');
+      const btn = document.getElementById('notesToggle');
+      const hidden = p.classList.toggle('hidden');
+      btn.classList.toggle('on', !hidden);
+      btn.textContent = hidden ? 'Speaker Notes: OFF' : 'Speaker Notes: ON';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') stepSlide(1);
+      if (e.key === 'ArrowLeft') stepSlide(-1);
+    });
+
+    // Slide 2 Architecture Inspector
+    const ARCH_NODES = {
+      public: {
+        tag: 'Surface 01 · Anonymous Acquisition',
+        title: 'Public Marketing Website',
+        desc: 'Tracks editorial articles, landing pages, videos, and open PDFs before authentication while respecting regional CMP consent choices.',
+        bullets: [
+          'Sets persistent site_surface = "public_web" via GTM Event Settings Variable.',
+          'Runs lightweight Page Visibility API timer (pauses immediately when tab is hidden or idle >30s).',
+          'Disables default GA4 90% scroll in Enhanced Measurement to prevent duplicate events.'
+        ]
+      },
+      portal: {
+        tag: 'Surface 02 · Authenticated Experience',
+        title: 'Logged-In Customer Portal',
+        desc: 'Emits opaque SHA-256 user_id and account context upon authentication so product & content teams measure true customer adoption.',
+        bullets: [
+          'Fires login_success with hashed user_id + login_method (SSO / password).',
+          'Never places raw email, phone, or full name in URL query strings or dataLayer GA4 fields.',
+          'Tracks gated knowledge-base search zero_result_flag to measure support deflection.'
+        ]
+      },
+      gtm: {
+        tag: 'Layer 02 · Client Collection',
+        title: 'Canonical DataLayer + Web GTM',
+        desc: 'Single standardized contract decoupling frontend releases from analytics vendor changes.',
+        bullets: [
+          'Strict naming convention: snake_case, <=40 chars, max 25 event params.',
+          'Consent Mode v2 built-in checks (analytics_storage, ad_storage) before firing tags.',
+          'Single GA4 Event Settings Variable injects site_surface, page_template, and content_group.'
+        ]
+      },
+      sgtm: {
+        tag: 'Layer 03 · Governance & Routing',
+        title: 'Server-Side GTM (First-Party Subdomain)',
+        desc: 'Hosted on metrics.yourdomain.com to enforce PII scrubbing, first-party cookie resilience, and clean fan-out to GA4 & CDP.',
+        bullets: [
+          'Regex redaction layer strips accidental email/token patterns before forwarding to GA4.',
+          'Reduces browser script bloat by moving third-party vendor pixels server-side.',
+          'Validates required schema keys and logs malformed payloads to QA alerting.'
+        ]
+      },
+      ga4: {
+        tag: 'Destination 01 · Behavioral Analytics',
+        title: 'GA4 Property + BigQuery Export',
+        desc: 'Blended Reporting Identity merges anonymous client_id sessions with post-login user_id journeys.',
+        bullets: [
+          'Custom Event-Scoped Dimensions registered for content_group, search_term, file_category.',
+          'Custom User-Scoped Dimensions registered for account_tier and portal_role.',
+          'Daily/Streaming BigQuery export enables un-sampled SQL attribution & cohort retention.'
+        ]
+      },
+      cdp: {
+        tag: 'Destination 02 · Profile & Activation',
+        title: 'CDP Integration (Segment / RudderStack / Tealium)',
+        desc: 'Builds unified customer profiles combining anonymous web touches, portal feature usage, and CRM account attributes.',
+        bullets: [
+          'Maps login_success → CDP identify(userId, traits) to stitch anonymousId graph.',
+          'Streams high-intent content signals (e.g., 75%+ video watched, pricing PDF download) to CRM.',
+          'Respects consent flags per destination category (Analytics vs. Marketing Activation).'
+        ]
+      }
+    };
+
+    function inspectNode(key) {
+      const n = ARCH_NODES[key];
+      document.getElementById('archInspector').innerHTML = `
+        <div class="insp-tag">${n.tag}</div>
+        <h3>${n.title}</h3>
+        <p>${n.desc}</p>
+        <ul>${n.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+      `;
+    }
+
+    // Slide 3 DataLayer Schemas
+    const SCHEMAS = {
+      read: {
+        file: 'dataLayer_content_engagement.js',
+        params: 8,
+        code: `// Fires at scroll milestones (25, 50, 75, 90) & pagehide with active read time
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event: "content_read_engagement",
+  site_surface: "public_web",          // "public_web" | "customer_portal"
+  content_id: "art_2026_cdp_guide",
+  content_group: "thought_leadership",
+  scroll_depth_pct: 75,                // 25 | 50 | 75 | 90
+  active_read_time_sec: 142,           // Visibility API active seconds only
+  article_word_count: 1450,
+  read_completion_flag: true           // true when >=75% scroll & >=45s active
+});`,
+        checks: [
+          'Event name "content_read_engagement" (23 chars <= 40 char GA4 limit, snake_case)',
+          '8 custom parameters (well under 25-param GA4 per-event ceiling)',
+          'True active time excludes hidden tabs via document.visibilityState',
+          'Zero PII keys present — safe for GA4 & BigQuery export'
+        ],
+        gtm: '<strong>Trigger:</strong> Custom Event <code>content_read_engagement</code>.<br/><strong>Consent Check:</strong> Requires <code>analytics_storage = granted</code>.<br/><strong>GA4 Tag:</strong> Register <code>scroll_depth_pct</code> &amp; <code>active_read_time_sec</code> as Custom Metrics; <code>content_group</code> as Event-Scoped Custom Dimension.'
+      },
+      video: {
+        file: 'dataLayer_media_video_progress.js',
+        params: 8,
+        code: `// Unified schema across YouTube, Vimeo, and HTML5 portal training videos
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event: "media_video_progress",
+  site_surface: "customer_portal",
+  video_id: "vid_onboarding_04",
+  video_title: "Configuring Role Permissions",
+  video_provider: "vimeo",             // "youtube" | "vimeo" | "html5"
+  video_percent: 50,                   // 0 | 25 | 50 | 75 | 100
+  video_current_time_sec: 118,
+  video_duration_sec: 236
+});`,
+        checks: [
+          'Unified schema eliminates fragmented YouTube vs. HTML5 reporting',
+          'Quartile throttling (0/25/50/75/100) prevents excessive GA4 hit inflation',
+          '8 custom parameters; numeric durations cast cleanly for GA4 Custom Metrics',
+          'Maps directly to CDP Video Playback Started / Progress / Completed spec'
+        ],
+        gtm: '<strong>Trigger:</strong> Custom Event <code>media_video_progress</code> (disable built-in GA4 Enhanced Video to avoid duplicate YouTube hits).<br/><strong>CDP Rule:</strong> When <code>video_percent === 100</code>, increment user trait <code>onboarding_videos_completed</code>.'
+      },
+      download: {
+        file: 'dataLayer_file_download_enriched.js',
+        params: 7,
+        code: `// Enriched download tracking for public whitepapers & gated portal statements
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event: "file_download_enriched",
+  site_surface: "customer_portal",
+  file_name: "q4_security_compliance_pack.pdf",
+  file_extension: "pdf",
+  content_category: "compliance_docs",
+  portal_gated: true,
+  user_id_hash: "8f4e2a9c71b0d5e6a1f3c92b" // Opaque SHA-256 ID (no raw email)
+});`,
+        checks: [
+          'Distinguishes gated portal assets from anonymous public whitepapers',
+          'Replaces raw filename guessing with explicit content_category taxonomy',
+          'user_id_hash uses opaque SHA-256 token — zero PII leakage',
+          'All string values enforced <= 100 chars (GA4 standard limit)'
+        ],
+        gtm: '<strong>Trigger:</strong> Custom Event <code>file_download_enriched</code> (disable default GA4 Enhanced <code>file_download</code> on matched selectors to prevent double counting).<br/><strong>CDP Rule:</strong> Forward <code>content_category</code> to CRM lead-scoring profile.'
+      },
+      search: {
+        file: 'dataLayer_site_search_executed.js',
+        params: 7,
+        code: `// Captures search intent AND zero-result gaps on public blog & portal docs
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event: "site_search_executed",
+  site_surface: "customer_portal",
+  search_term: "sso saml metadata xml", // Lowercased & PII-scrubbed
+  search_scope: "knowledge_base",       // "global" | "blog" | "knowledge_base"
+  search_results_count: 0,
+  zero_result_flag: true,               // Highlights urgent content gap
+  search_filter_applied: "api_docs"
+});`,
+        checks: [
+          'search_term is lowercased and regex-scrubbed against accidental emails/account #s',
+          'zero_result_flag directly drives help-center & SEO content prioritization',
+          'Separates public marketing search vs. authenticated customer portal search',
+          '7 custom parameters — clean mapping to GA4 view_search_results or custom event'
+        ],
+        gtm: '<strong>Trigger:</strong> Custom Event <code>site_search_executed</code> (fired on debounced submit/results render, not every keystroke).<br/><strong>GA4 Tip:</strong> Also populate standard <code>search_term</code> parameter for native GA4 exploration compatibility.'
+      },
+      nav: {
+        file: 'dataLayer_content_navigation_click.js',
+        params: 7,
+        code: `// Structured taxonomy for internal navigation, breadcrumbs & cross-surface CTAs
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event: "content_navigation_click",
+  site_surface: "public_web",
+  nav_component: "related_articles",    // "top_nav" | "breadcrumb" | "sidebar" | "related_articles"
+  link_text: "Compare Enterprise Plans",
+  link_destination: "/pricing/enterprise",
+  link_position: 2,                     // 1-indexed slot for CTR analysis
+  cross_surface_cta: true               // True when linking Public Web -> Portal Login
+});`,
+        checks: [
+          'Measures content recirculation efficiency without noisy click-everything bloat',
+          'link_position enables slot-adjusted CTR analysis across editorial modules',
+          'cross_surface_cta isolates which public articles drive portal logins',
+          'Zero DOM CSS selector fragility — powered by data-track-* attributes'
+        ],
+        gtm: '<strong>Trigger:</strong> Custom Event <code>content_navigation_click</code> pushed by delegated click listener reading <code>data-track-component</code> attributes.<br/><strong>Governance:</strong> Strictly restrict to key taxonomy zones (nav, breadcrumbs, CTAs, related content).'
+      }
+    };
+
+    let activeSchemaKey = 'read';
+    function selectSchema(key, el) {
+      activeSchemaKey = key;
+      document.querySelectorAll('#dlTabs .dl-tab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const s = SCHEMAS[key];
+      document.getElementById('schemaFilename').textContent = s.file;
+      document.getElementById('schemaCode').textContent = s.code;
+      document.getElementById('paramCountBadge').textContent = `${s.params} / 25 params`;
+      document.getElementById('valChecks').innerHTML = s.checks.map(c => `<li><span class="val-ok">✓</span><span>${c}</span></li>`).join('');
+      document.getElementById('gtmLogicText').innerHTML = s.gtm;
+    }
+
+    function copyCurrentSchema() {
+      navigator.clipboard?.writeText(SCHEMAS[activeSchemaKey].code);
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // Slide 4 Mapping Matrix
+    const MATRIX_ROWS = [
+      { cat: 'Reading', ev: 'page_view_enriched', surf: 'Both', gtm: 'History Change / DOM Ready · analytics_storage', ga4: 'site_surface, content_group, page_template', cdp: 'page() + last_viewed_category' },
+      { cat: 'Reading', ev: 'content_read_engagement', surf: 'Both', gtm: 'Custom Event (25/50/75/90%) · Visibility API', ga4: 'scroll_depth_pct, active_read_time_sec, read_completion_flag', cdp: 'track() + engaged_reader_score' },
+      { cat: 'Media', ev: 'media_video_progress', surf: 'Both', gtm: 'Custom Event (0/25/50/75/100%) · analytics_storage', ga4: 'video_id, video_provider, video_percent, video_duration_sec', cdp: 'track() + onboarding_video_pct' },
+      { cat: 'Media', ev: 'file_download_enriched', surf: 'Both', gtm: 'Custom Event (replaces default download) · analytics_storage', ga4: 'file_name, file_extension, content_category, portal_gated', cdp: 'track() + asset_download_count' },
+      { cat: 'Discovery', ev: 'site_search_executed', surf: 'Both', gtm: 'Custom Event on results render · PII regex scrubbed', ga4: 'search_term, search_scope, search_results_count, zero_result_flag', cdp: 'track() + last_help_search_topic' },
+      { cat: 'Discovery', ev: 'content_navigation_click', surf: 'Both', gtm: 'Delegated Click [data-track-component]', ga4: 'nav_component, link_destination, link_position, cross_surface_cta', cdp: 'track() + funnel_entry_surface' },
+      { cat: 'Identity', ev: 'login_success', surf: 'Portal', gtm: 'Custom Event on IAM auth callback · Required', ga4: 'user_id (SHA-256), login_method, account_tier (User-Scoped)', cdp: 'identify(userId, traits) — stitches anonymousId' },
+      { cat: 'Identity', ev: 'consent_preference_updated', surf: 'Both', gtm: 'CMP Callback → gtag("consent","update")', ga4: 'consent_analytics, consent_ads, cmp_region', cdp: 'Consent Preference object synced to all destinations' },
+    ];
+
+    let activeCat = 'all';
+    function filterMatrix(cat, el) {
+      activeCat = cat;
+      document.querySelectorAll('#slide-3 .dl-tab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const q = (document.getElementById('matrixSearch').value || '').toLowerCase();
+      const rows = MATRIX_ROWS.filter(r =>
+        (activeCat === 'all' || r.cat === activeCat) &&
+        (!q || JSON.stringify(r).toLowerCase().includes(q))
+      );
+      document.getElementById('matrixBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><code style="color:#4F46E5;font-weight:600;">${r.ev}</code></td>
+          <td><span class="pill-mini ${r.surf === 'Portal' ? '' : 'teal'}">${r.surf}</span></td>
+          <td>${r.gtm}</td>
+          <td class="mono" style="font-size:11.3px;">${r.ga4}</td>
+          <td>${r.cdp}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Init
+    goSlide(0);
+    inspectNode('portal');
+    selectSchema('read', document.querySelector('#dlTabs .dl-tab'));
+    renderMatrix();
+  </script>
+</body>
+</html>

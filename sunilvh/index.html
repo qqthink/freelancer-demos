@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='15'%3ESV%3C/text%3E%3C/svg%3E" />
+  <title>SUNILVH AI — Digital Studio &amp; Smart Tools Platform (Upgrade Preview)</title>
+  <meta name="description" content="Interactive platform upgrade preview for SUNILVH.com by Sunil Kumar — live ATS Resume Builder, Exam Photo & Signature Studio, Data Automation Cleaner & Services Hub." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --accent: #0D9488;
+      --accent-soft: #CCFBF1;
+      --warn: #D97706;
+      --ok: #059669;
+      --danger: #DC2626;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-alt: #1E293B;
+      --border: #273549;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --primary: #3B82F6;
+      --primary-hover: #60A5FA;
+      --accent: #14B8A6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, h4, .brand { font-family: 'Sora', system-ui, sans-serif; letter-spacing: -0.02em; }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Preview Banner */
+    .preview-ribbon {
+      background: linear-gradient(90deg, #0F172A 0%, #1E3A8A 60%, #0F766E 100%);
+      color: #F8FAFC;
+      font-size: 12.5px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-ribbon .pill {
+      background: rgba(255,255,255,0.16);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 19px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB, #0D9488);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    nav a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-wa { background: #16A34A; color: #fff; }
+    .btn-wa:hover { background: #15803D; transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Container & Hero */
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    .hero {
+      padding: 44px 0 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1.14;
+      margin-bottom: 14px;
+    }
+    .hero h1 span {
+      background: linear-gradient(120deg, #2563EB, #0D9488);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 22px;
+    }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .hero-metrics {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-metrics div strong { display: block; font-family: 'Sora', sans-serif; font-size: 18px; }
+    .hero-metrics div span { font-size: 12px; color: var(--muted); }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .status-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--ok);
+    }
+    .status-dot::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.18);
+    }
+    .upgrade-list { list-style: none; display: grid; gap: 10px; }
+    .upgrade-list li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt);
+      font-size: 13px;
+    }
+    .upgrade-list .chk {
+      width: 20px; height: 20px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+      font-size: 12px; margin-top: 1px;
+    }
+
+    /* Interactive Digital Studio */
+    .studio-section { padding: 12px 0 48px; }
+    .studio-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .studio-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .studio-tab:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .studio-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .studio-panel { display: none; padding: 24px; }
+    .studio-panel.active { display: block; }
+
+    /* Shared form controls */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 76px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ATS Score & Resume Preview */
+    .ats-bar-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .ats-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ats-score-num { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; color: var(--ok); }
+    .progress-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #059669); border-radius: 999px; transition: width 0.25s ease; }
+    .ats-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ats-chip {
+      font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok);
+    }
+    .ats-chip.miss { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+
+    .resume-paper {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 26px 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .resume-paper h3 { font-size: 21px; color: #0F172A; margin-bottom: 2px; }
+    .resume-role { font-size: 13px; font-weight: 600; color: #2563EB; margin-bottom: 6px; }
+    .resume-meta { font-size: 11.5px; color: #475569; padding-bottom: 12px; border-bottom: 2px solid #0F172A; margin-bottom: 12px; }
+    .resume-sec-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #1E3A8A; margin: 12px 0 5px;
+    }
+    .resume-bullets { padding-left: 16px; }
+    .resume-bullets li { margin-bottom: 4px; }
+    .resume-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .resume-skill {
+      font-size: 11px; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;
+      padding: 2px 8px; border-radius: 5px; font-weight: 600;
+    }
+
+    /* Photo & Signature Studio */
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); text-align: left; cursor: pointer; transition: all 0.15s;
+    }
+    .preset-btn.active, .preset-btn:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+    .preset-btn strong { display: block; font-size: 12.5px; }
+    .preset-btn span { font-size: 11px; color: var(--muted); }
+    .canvas-stage {
+      background: repeating-conic-gradient(var(--surface-alt) 0% 25%, var(--bg) 0% 50%) 50% / 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+    }
+    #photoCanvas {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      border: 2px solid #fff;
+    }
+    .spec-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .spec-badge {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .spec-badge.pass { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+    .spec-badge.fail { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+
+    /* Data Cleaner Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 310px;
+      background: var(--bg);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; position: sticky; top: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .stat-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat-pill { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; }
+
+    /* Services Bento + Founder */
+    .section-head { margin: 40px 0 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .section-head h2 { font-size: 25px; }
+    .section-head p { color: var(--muted); font-size: 14.5px; max-width: 600px; }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .bento-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .bento-ico {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+      color: var(--primary); display: grid; place-items: center;
+      font-weight: 700; font-size: 18px; margin-bottom: 12px;
+    }
+    .bento-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .bento-card p { font-size: 13.5px; color: var(--muted); }
+
+    .founder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 46px;
+    }
+    .founder-avatar {
+      width: 78px; height: 78px; border-radius: 20px;
+      background: linear-gradient(135deg, #1E3A8A, #0D9488);
+      color: #fff; display: grid; place-items: center;
+      font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+    }
+    .region-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .region-tag { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px;
+      background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .hero, .grid-2, .bento-grid, .founder-card { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+    @media print {
+      .preview-ribbon, header, .hero, .studio-tabs, .no-print, .section-head, .bento-grid, .founder-card, footer { display: none !important; }
+      .studio-shell { border: none; box-shadow: none; }
+      .grid-2 { display: block; }
+      .resume-paper { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-ribbon">
+    <span class="pill">Live Interactive Upgrade Prototype</span>
+    <span>Built specifically for <strong>SUNILVH.com</strong> (Sunil Kumar) — test all 4 client-side tools live below</span>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <span class="brand-mark">SV</span>
+        <span>SUNILVH</span>
+        <span class="brand-badge">AI STUDIO</span>
+      </a>
+      <nav>
+        <a href="#studio">Interactive Tools</a>
+        <a href="#services">Services</a>
+        <a href="#founder">About Sunil</a>
+        <a href="https://sunilvh.com" target="_blank" rel="noopener">Current Site ↗</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
+        <a class="btn btn-wa" href="https://wa.me/919430459655?text=Hello%20SUNILVH%20AI%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Bihar, India &amp; Global · Unified AI &amp; Digital Tools Platform</div>
+        <h1>One Fast Workspace for <span>AI Tools, Documents, Resumes &amp; Web Solutions</span></h1>
+        <p>
+          An upgraded, high-speed platform architecture for <strong>SUNILVH AI</strong> — replacing static placeholder pages with real browser-native tools (ATS Resume Builder, Exam Photo &amp; Signature Compressor, Data-Entry CSV Cleaner, and Instant WhatsApp Scope Estimator) with zero backend hosting overhead.
+        </p>
+        <div class="hero-cta">
+          <a href="#studio" class="btn btn-primary">Launch Live Tools Studio ↓</a>
+          <button class="btn btn-outline" onclick="switchTab('estimator')">Build WhatsApp Requirement Brief</button>
+        </div>
+        <div class="hero-metrics">
+          <div><strong>&lt; 0.3s</strong><span>Client-side tool speed</span></div>
+          <div><strong>100% Private</strong><span>Files stay in user's browser</span></div>
+          <div><strong>Zero Server Cost</strong><span>Deployable on existing host</span></div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-head">
+          <strong style="font-size:14px;">What This Upgrade Solves on SUNILVH.com</strong>
+          <span class="status-dot">Live Demo</span>
+        </div>
+        <ul class="upgrade-list">
+          <li><span class="chk">✓</span><div><strong>Working Interactive Tools:</strong> Live ATS Resume Builder with PDF print, Exam Photo/Signature KB compressor (SSC/BPSC ready), and CSV Data-Entry cleaner.</div></li>
+          <li><span class="chk">✓</span><div><strong>Polished Founder &amp; Trust Identity:</strong> Replaces broken <code>assets/img/founder.jpg</code> placeholder with a crisp brand card &amp; regional Bihar + Global coverage.</div></li>
+          <li><span class="chk">✓</span><div><strong>WhatsApp Lead Funnel:</strong> Interactive service estimator outputs a structured brief directly into <code>wa.me/919430459655</code> so inquiries arrive pre-qualified.</div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LIVE INTERACTIVE STUDIO -->
+    <section id="studio" class="studio-section">
+      <div class="studio-shell">
+        <div class="studio-tabs" role="tablist">
+          <button class="studio-tab active" data-tab="resume" onclick="switchTab('resume')">1. ATS Resume Builder &amp; PDF</button>
+          <button class="studio-tab" data-tab="photo" onclick="switchTab('photo')">2. Exam Photo &amp; Signature Studio</button>
+          <button class="studio-tab" data-tab="data" onclick="switchTab('data')">3. Data Entry &amp; CSV Cleaner</button>
+          <button class="studio-tab" data-tab="estimator" onclick="switchTab('estimator')">4. AI Service &amp; WhatsApp Estimator</button>
+        </div>
+
+        <!-- TAB 1: ATS RESUME BUILDER -->
+        <div id="panel-resume" class="studio-panel active">
+          <div class="grid-2">
+            <div class="no-print">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="font-size:17px;">Live Resume Editor</h3>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-outline btn-sm" onclick="loadSampleResume()">Load Sample</button>
+                  <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+                </div>
+              </div>
+
+              <div class="ats-bar-wrap">
+                <div class="ats-top">
+                  <span style="font-size:12.5px;font-weight:700;">Live ATS Readiness Score</span>
+                  <span class="ats-score-num" id="atsScore">92 / 100</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="atsFill" style="width:92%;"></div></div>
+                <div class="ats-checks" id="atsChecks"></div>
+              </div>
+
+              <div class="row-2">
+                <div class="field"><label>Full Name</label><input type="text" id="rName" value="Rahul Verma" oninput="updateResume()" /></div>
+                <div class="field"><label>Target Role</label><input type="text" id="rRole" value="Full-Stack Web Developer & Automation Specialist" oninput="updateResume()" /></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>Location &amp; Phone</label><input type="text" id="rLoc" value="Patna, Bihar · +91 98765 43210" oninput="updateResume()" /></div>
+                <div class="field"><label>Email &amp; Portfolio</label><input type="text" id="rEmail" value="rahul.verma@email.com · sunilvh.com" oninput="updateResume()" /></div>
+              </div>
+              <div class="field">
+                <label>Professional Summary</label>
+                <textarea id="rSummary" oninput="updateResume()">Results-driven web developer with 3+ years of experience building responsive business websites, WordPress portals, and automated document workflows for SMEs and educational institutions.</textarea>
+              </div>
+              <div class="field">
+                <label>Key Experience Bullets (one per line — include numbers for higher ATS score)</label>
+                <textarea id="rExp" style="min-height:100px;" oninput="updateResume()">Built 14+ mobile-first websites for coaching centres and local businesses, increasing organic inquiries by 45%.
+Automated student marksheet & ID card generation using JavaScript and Excel macros, saving 12 hours/week.
+Optimized Core Web Vitals and on-page SEO structure, cutting average page load time from 4.8s to 1.1s.</textarea>
+              </div>
+              <div class="field">
+                <label>Skills (comma-separated)</label>
+                <input type="text" id="rSkills" value="HTML5, CSS3, JavaScript, Java, WordPress, Technical SEO, Data Automation, Excel, OCR & PDF Tools" oninput="updateResume()" />
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="downloadResumeTxt()">Download ATS Plain Text (.txt)</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;" class="no-print">Live A4 Print-Ready Preview</div>
+              <div class="resume-paper" id="resumePreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PHOTO & EXAM SIGNATURE STUDIO -->
+        <div id="panel-photo" class="studio-panel">
+          <div class="grid-2">
+            <div>
+              <h3 style="font-size:17px;margin-bottom:6px;">Photo &amp; Signature Application Resizer</h3>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+                Built for Indian exam &amp; government portal uploads (SSC, BPSC, UPSC, Railway, PAN). All compression runs 100% locally in HTML5 Canvas — instant exact KB verification.
+              </p>
+
+              <div class="field">
+                <label>1. Choose Preset Dimensions &amp; Max File Size</label>
+                <div class="preset-grid">
+                  <button class="preset-btn active" data-preset="ssc" onclick="selectPreset('ssc', this)">
+                    <strong>SSC / BPSC Exam Photo</strong><span>200 × 230 px · Max 50 KB</span>
+                  </button>
+                  <button class="preset-btn" data-preset="sig" onclick="selectPreset('sig', this)">
+                    <strong>Application Signature</strong><span>140 × 60 px · Max 20 KB</span>
+                  </button>
+                  <button class="preset-btn" data-preset="passport" onclick="selectPreset('passport', this)">
+                    <strong>Passport Photo (3.5×4.5)</strong><span>413 × 531 px · Max 100 KB</span>
+                  </button>
+                  <button class="preset-btn" data-preset="pan" onclick="selectPreset('pan', this)">
+                    <strong>PAN / Aadhaar Photo</strong><span>213 × 213 px · Max 30 KB</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>2. Upload Photo/Signature (or test with built-in sample)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <input type="file" id="photoUpload" accept="image/*" style="max-width:240px;" onchange="handlePhotoUpload(event)" />
+                  <button class="btn btn-outline btn-sm" onclick="generateSampleImage('portrait')">Sample Portrait</button>
+                  <button class="btn btn-outline btn-sm" onclick="generateSampleImage('signature')">Sample Signature</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>3. JPEG Compression Quality: <strong id="qualVal">82%</strong></label>
+                <input type="range" id="qualSlider" min="20" max="98" value="82" style="width:100%;" oninput="renderPhotoCanvas()" />
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:14px;">
+                <button class="btn btn-primary" onclick="downloadProcessedPhoto()">Download Ready JPG</button>
+                <button class="btn btn-outline" onclick="autoFitKb()">Auto-Fit Under Limit</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="canvas-stage">
+                <canvas id="photoCanvas" width="200" height="230"></canvas>
+                <div class="spec-badges" id="photoSpecs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DATA ENTRY & CSV CLEANER -->
+        <div id="panel-data" class="studio-panel">
+          <div class="grid-2">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 style="font-size:17px;">Universal Data-Entry Cleaner</h3>
+                <button class="btn btn-outline btn-sm" onclick="loadMessySample()">Load Messy Sample</button>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+                Paste raw CSV, form exports, or inconsistent rows. Automatically normalizes Title Case names, strips stray spaces, standardizes Indian phone numbers, and removes duplicates.
+              </p>
+              <textarea id="rawCsvInput" style="min-height:220px;font-family:'JetBrains Mono',monospace;font-size:12px;" oninput="cleanDataNow()"></textarea>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="downloadCleanedCsv()">Export Cleaned CSV</button>
+                <button class="btn btn-outline btn-sm" onclick="copyCleanedJson()">Copy Cleaned JSON</button>
+              </div>
+            </div>
+            <div>
+              <div class="stat-strip" id="cleanStats"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Name (Normalized)</th><th>Phone</th><th>Email</th><th>City</th></tr></thead>
+                  <tbody id="cleanTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: AI SERVICE & WHATSAPP ESTIMATOR -->
+        <div id="panel-estimator" class="studio-panel">
+          <div class="grid-2">
+            <div>
+              <h3 style="font-size:17px;margin-bottom:6px;">Interactive Project Scope &amp; WhatsApp Lead Capture</h3>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+                Helps SUNILVH visitors turn vague inquiries into clear, structured briefs delivered directly to Sunil Kumar's WhatsApp.
+              </p>
+              <div class="field">
+                <label>Service Needed</label>
+                <select id="estService" onchange="updateEstimate()">
+                  <option value="Business Website Development">Business Website Development (Responsive + SEO)</option>
+                  <option value="Custom PDF / OCR / ID Card Tool">Custom Online Tool (PDF, OCR, ID Card / Marksheet)</option>
+                  <option value="Data Entry & Excel Automation">Universal Data Entry &amp; Excel/CSV Automation</option>
+                  <option value="AI Workflow & Assistant Setup">AI Assistant &amp; Repetitive Task Automation</option>
+                  <option value="Mobile App MVP">Mobile App Development (MVP Planning &amp; Build)</option>
+                </select>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label>Client / Business Name</label>
+                  <input type="text" id="estClient" value="Apex Coaching Institute, Patna" oninput="updateEstimate()" />
+                </div>
+                <div class="field">
+                  <label>Preferred Timeline</label>
+                  <select id="estTimeline" onchange="updateEstimate()">
+                    <option value="Urgent (3–5 days)">Urgent (3–5 days)</option>
+                    <option value="Standard (1–2 weeks)" selected>Standard (1–2 weeks)</option>
+                    <option value="Flexible (3–4 weeks)">Flexible (3–4 weeks)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Key Requirements</label>
+                <textarea id="estNotes" oninput="updateEstimate()">Need a fast bilingual (Hindi + English) student portal with downloadable admit cards, online inquiry form, and Google search setup.</textarea>
+              </div>
+            </div>
+
+            <div>
+              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:18px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong style="font-size:14px;">Generated WhatsApp Brief Preview</strong>
+                  <span class="brand-badge">Ready to Send</span>
+                </div>
+                <pre id="waPreview" style="white-space:pre-wrap;font-size:12.5px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;color:var(--text);"></pre>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a id="waSendBtn" class="btn btn-wa" href="#" target="_blank" rel="noopener">Send Brief to SUNILVH WhatsApp ↗</a>
+                  <button class="btn btn-outline btn-sm" onclick="copyWaBrief()">Copy Brief</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES BENTO -->
+    <section id="services">
+      <div class="section-head">
+        <div>
+          <h2>Core SUNILVH Digital Services</h2>
+          <p>Structured, high-conversion service architecture built around Sunil Kumar's real offerings across Bihar &amp; global remote clients.</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-card">
+          <div class="bento-ico">⚡</div>
+          <h3>AI Assistant &amp; Workflow Automation</h3>
+          <p>Draft, summarize, organize, and automate repetitive business &amp; school office tasks — always human-reviewed before delivery.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-ico">📄</div>
+          <h3>PDF, OCR &amp; ID Card Tools</h3>
+          <p>Hindi &amp; English OCR, Word/Excel to PDF, QR Code Generator, and bulk Student ID Card / OMR Marksheet generators.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-ico">📝</div>
+          <h3>Resume &amp; Career Assistance</h3>
+          <p>ATS-optimized resumes, cover letters, application photo/signature formatting, and guided online form support.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-ico">🌐</div>
+          <h3>Website &amp; WordPress Development</h3>
+          <p>Fast, mobile-first, SEO-structured websites for coaching centres, local businesses, schools, and international clients.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-ico">⌨️</div>
+          <h3>Universal Data Entry</h3>
+          <p>Accurate Hindi &amp; English typing and document-to-Excel/database digitization with automated duplicate &amp; format QA.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-ico">📈</div>
+          <h3>Practical SEO &amp; Digital Support</h3>
+          <p>Clean technical site structure, local Google Business visibility, and honest reporting without fake ranking promises.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPGRADED FOUNDER CARD -->
+    <section id="founder">
+      <div class="founder-card">
+        <div class="founder-avatar">SK</div>
+        <div>
+          <span class="brand-badge" style="margin-bottom:6px;display:inline-block;">Founder &amp; Builder</span>
+          <h3 style="font-size:20px;margin-bottom:5px;">Sunil Kumar — SUNILVH AI</h3>
+          <p style="font-size:14px;color:var(--muted);max-width:650px;">
+            Independent IT &amp; digital-solutions builder helping small businesses, schools, coaching centres, and professionals simplify everyday digital work through practical web apps, automation, and clear communication.
+          </p>
+          <div class="region-tags">
+            <span class="region-tag">Samastipur</span>
+            <span class="region-tag">Patna</span>
+            <span class="region-tag">Darbhanga</span>
+            <span class="region-tag">Muzaffarpur</span>
+            <span class="region-tag">Begusarai</span>
+            <span class="region-tag">Madhubani</span>
+            <span class="region-tag">Worldwide Remote</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a class="btn btn-wa" href="https://wa.me/919430459655" target="_blank" rel="noopener">Message on WhatsApp</a>
+          <a class="btn btn-outline" href="mailto:info@sunilvh.com">info@sunilvh.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>SUNILVH AI</strong> · Interactive Platform Upgrade Concept · Founder: Sunil Kumar · <code>info@sunilvh.com</code></div>
+      <div>Built with zero external dependencies · Fast static deploy ready for <code>sunilvh.com</code></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // Tabs
+    function switchTab(id) {
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.studio-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+      if (id === 'photo') renderPhotoCanvas();
+    }
+
+    // --- TAB 1: ATS RESUME BUILDER ---
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function updateResume() {
+      const name = document.getElementById('rName').value.trim() || 'Your Name';
+      const role = document.getElementById('rRole').value.trim();
+      const loc = document.getElementById('rLoc').value.trim();
+      const email = document.getElementById('rEmail').value.trim();
+      const summary = document.getElementById('rSummary').value.trim();
+      const bullets = document.getElementById('rExp').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const skills = document.getElementById('rSkills').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      // Compute ATS Score
+      const checks = [
+        { label: 'Contact Info', ok: /@/.test(email) && loc.length > 5, pts: 20 },
+        { label: 'Action Verbs', ok: /\b(built|automated|optimized|designed|developed|led|created|managed|delivered|increased)\b/i.test(bullets.join(' ')), pts: 20 },
+        { label: 'Quantified Metrics', ok: /\d+%|\d+\+|\d+\s*(hrs|hours|x|s|clients|users)/i.test(bullets.join(' ') + ' ' + summary), pts: 25 },
+        { label: '6+ Skills Keywords', ok: skills.length >= 6, pts: 20 },
+        { label: 'Summary Concise', ok: summary.length >= 60 && summary.length <= 360, pts: 15 },
+      ];
+      const score = checks.reduce((a, c) => a + (c.ok ? c.pts : 0), 0);
+      document.getElementById('atsScore').textContent = `${score} / 100`;
+      document.getElementById('atsFill').style.width = `${score}%`;
+      document.getElementById('atsChecks').innerHTML = checks.map(c =>
+        `<span class="ats-chip ${c.ok ? '' : 'miss'}">${c.ok ? '✓' : '!'} ${c.label}</span>`
+      ).join('');
+
+      document.getElementById('resumePreview').innerHTML = `
+        <h3>${esc(name)}</h3>
+        <div class="resume-role">${esc(role)}</div>
+        <div class="resume-meta">${esc(loc)} ${loc && email ? ' · ' : ''} ${esc(email)}</div>
+        <div class="resume-sec-title">Professional Summary</div>
+        <p>${esc(summary)}</p>
+        <div class="resume-sec-title">Key Achievements &amp; Experience</div>
+        <ul class="resume-bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+        <div class="resume-sec-title">Core Technical &amp; Digital Skills</div>
+        <div class="resume-skills">${skills.map(s => `<span class="resume-skill">${esc(s)}</span>`).join('')}</div>
+      `;
+    }
+
+    function loadSampleResume() {
+      document.getElementById('rName').value = 'Priya Kumari';
+      document.getElementById('rRole').value = 'Digital Operations & Data Automation Executive';
+      document.getElementById('rLoc').value = 'Samastipur, Bihar · +91 91234 56789';
+      document.getElementById('rEmail').value = 'priya.ops@email.com · linkedin.com/in/priya';
+      document.getElementById('rSummary').value = 'Detail-oriented operations specialist with 4+ years of experience streamlining Hindi/English document digitization, Excel reporting dashboards, and online portal workflows for education and SME clients.';
+      document.getElementById('rExp').value = [
+        'Digitized 18,000+ student admission records with 99.7% QA accuracy using automated CSV validation templates.',
+        'Delivered 25+ custom school ID card and OMR marksheet batches ahead of deadline, cutting manual formatting time by 60%.',
+        'Managed WordPress updates, local SEO listings, and WhatsApp client onboarding for 9 regional businesses.'
+      ].join('\n');
+      document.getElementById('rSkills').value = 'Data Entry (Hindi & English), Excel Automation, Google Sheets, PDF & OCR Tools, WordPress, SEO Basics, Client Support, Quality Assurance';
+      updateResume();
+      showToast('Loaded sample ATS profile');
+    }
+
+    function downloadResumeTxt() {
+      const txt = [
+        document.getElementById('rName').value,
+        document.getElementById('rRole').value,
+        document.getElementById('rLoc').value + ' | ' + document.getElementById('rEmail').value,
+        '\nSUMMARY\n' + document.getElementById('rSummary').value,
+        '\nEXPERIENCE\n' + document.getElementById('rExp').value.split('\n').filter(Boolean).map(x => '- ' + x).join('\n'),
+        '\nSKILLS\n' + document.getElementById('rSkills').value
+      ].join('\n');
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SUNILVH-ATS-Resume.txt';
+      a.click();
+      showToast('Downloaded ATS plain-text resume');
+    }
+
+    // --- TAB 2: PHOTO & EXAM SIGNATURE STUDIO ---
+    const PRESETS = {
+      ssc: { w: 200, h: 230, maxKb: 50, name: 'SSC_BPSC_Photo' },
+      sig: { w: 140, h: 60, maxKb: 20, name: 'Exam_Signature' },
+      passport: { w: 413, h: 531, maxKb: 100, name: 'Passport_35x45' },
+      pan: { w: 213, h: 213, maxKb: 30, name: 'PAN_Photo' },
+    };
+    let activePreset = PRESETS.ssc;
+    let sourceCanvas = document.createElement('canvas');
+
+    function generateSampleImage(kind) {
+      sourceCanvas.width = 480;
+      sourceCanvas.height = kind === 'signature' ? 200 : 540;
+      const ctx = sourceCanvas.getContext('2d');
+      if (kind === 'signature') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(55, 130);
+        ctx.bezierCurveTo(90, 40, 145, 160, 185, 85);
+        ctx.bezierCurveTo(220, 35, 250, 145, 300, 95);
+        ctx.bezierCurveTo(335, 65, 375, 135, 425, 92);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(75, 152);
+        ctx.quadraticCurveTo(240, 135, 415, 148);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, 540);
+        g.addColorStop(0, '#DBEAFE');
+        g.addColorStop(1, '#EFF6FF');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 480, 540);
+        // Shoulders / Formal blazer
+        ctx.fillStyle = '#1E3A8A';
+        ctx.beginPath();
+        ctx.ellipse(240, 510, 185, 145, 0, Math.PI, 0);
+        ctx.fill();
+        // Shirt collar
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(195, 385); ctx.lineTo(240, 465); ctx.lineTo(285, 385); ctx.closePath();
+        ctx.fill();
+        // Neck & Head
+        ctx.fillStyle = '#E0AC84';
+        ctx.fillRect(212, 320, 56, 75);
+        ctx.beginPath();
+        ctx.ellipse(240, 235, 86, 108, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Hair
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.ellipse(240, 165, 88, 62, 0, Math.PI, 0);
+        ctx.fill();
+        // Eyes & subtle smile
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.arc(210, 235, 6, 0, Math.PI*2); ctx.arc(270, 235, 6, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#9A5B3E'; ctx.lineWidth = 4; ctx.beginPath();
+        ctx.arc(240, 265, 24, 0.2, Math.PI - 0.2); ctx.stroke();
+      }
+      renderPhotoCanvas();
+    }
+
+    function selectPreset(key, el) {
+      activePreset = PRESETS[key];
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (key === 'sig') generateSampleImage('signature');
+      else renderPhotoCanvas();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        sourceCanvas.width = img.width;
+        sourceCanvas.height = img.height;
+        sourceCanvas.getContext('2d').drawImage(img, 0, 0);
+        renderPhotoCanvas();
+        showToast('Loaded ' + file.name);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function renderPhotoCanvas() {
+      const q = Number(document.getElementById('qualSlider').value);
+      document.getElementById('qualVal').textContent = q + '%';
+      const canvas = document.getElementById('photoCanvas');
+      canvas.width = activePreset.w;
+      canvas.height = activePreset.h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Cover crop
+      const sr = sourceCanvas.width / sourceCanvas.height;
+      const dr = canvas.width / canvas.height;
+      let sx = 0, sy = 0, sw = sourceCanvas.width, sh = sourceCanvas.height;
+      if (sr > dr) { sw = sourceCanvas.height * dr; sx = (sourceCanvas.width - sw) / 2; }
+      else { sh = sourceCanvas.width / dr; sy = (sourceCanvas.height - sh) / 2; }
+      ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', q / 100);
+      const bytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+      const kb = (bytes / 1024).toFixed(1);
+      const pass = Number(kb) <= activePreset.maxKb;
+
+      document.getElementById('photoSpecs').innerHTML = `
+        <span class="spec-badge">${activePreset.w} × ${activePreset.h} px</span>
+        <span class="spec-badge ${pass ? 'pass' : 'fail'}">${kb} KB / ${activePreset.maxKb} KB Max (${pass ? 'PASS' : 'TOO LARGE'})</span>
+        <span class="spec-badge">Format: JPEG</span>
+      `;
+      canvas.dataset.url = dataUrl;
+    }
+
+    function autoFitKb() {
+      const slider = document.getElementById('qualSlider');
+      for (let q = 95; q >= 20; q -= 5) {
+        slider.value = q;
+        renderPhotoCanvas();
+        const url = document.getElementById('photoCanvas').dataset.url;
+        const kb = ((url.length - 23) * 0.75) / 1024;
+        if (kb <= activePreset.maxKb) { showToast(`Auto-fitted to ${kb.toFixed(1)} KB at ${q}% quality`); return; }
+      }
+    }
+
+    function downloadProcessedPhoto() {
+      const url = document.getElementById('photoCanvas').dataset.url;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activePreset.name}_${activePreset.w}x${activePreset.h}.jpg`;
+      a.click();
+      showToast('Downloaded exam-ready JPG');
+    }
+
+    // --- TAB 3: DATA ENTRY & CSV CLEANER ---
+    let cleanedRows = [];
+    function loadMessySample() {
+      document.getElementById('rawCsvInput').value = [
+        '  ravi   KUMAR  , 91-98765 43210 , RAVI.KUMAR@GMAIL.COM ,  patna ',
+        'anita devi, 09811223344, anita.devi@Email.com, samastipur',
+        '  ravi kumar , +91 9876543210 , ravi.kumar@gmail.com , Patna',
+        'MOHD  IRFAN  , 88776-65544 , irfan.bih@yahoo.in , darbhanga ',
+        '  suman  sharma , 7766554433 , suman@sunilvh.com ,  MUZAFFARPUR '
+      ].join('\n');
+      cleanDataNow();
+    }
+
+    function titleCase(s) {
+      return s.trim().replace(/\s+/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function normalizePhone(p) {
+      const digits = p.replace(/\D/g, '').slice(-10);
+      return digits.length === 10 ? `+91 ${digits.slice(0,5)} ${digits.slice(5)}` : p.trim();
+    }
+
+    function cleanDataNow() {
+      const lines = document.getElementById('rawCsvInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const seen = new Set();
+      let dupes = 0;
+      cleanedRows = [];
+      for (const line of lines) {
+        const parts = line.split(',').map(x => x.trim());
+        const name = titleCase(parts[0] || '');
+        const phone = normalizePhone(parts[1] || '');
+        const email = (parts[2] || '').trim().toLowerCase();
+        const city = titleCase(parts[3] || '');
+        const key = `${email}|${phone}`;
+        if (seen.has(key)) { dupes++; continue; }
+        seen.add(key);
+        cleanedRows.push({ name, phone, email, city });
+      }
+      document.getElementById('cleanStats').innerHTML = `
+        <span class="stat-pill">Input Rows: ${lines.length}</span>
+        <span class="stat-pill" style="color:var(--ok);">Clean Unique: ${cleanedRows.length}</span>
+        <span class="stat-pill" style="color:var(--warn);">Duplicates Removed: ${dupes}</span>
+      `;
+      document.getElementById('cleanTableBody').innerHTML = cleanedRows.map((r, i) => `
+        <tr><td>${i+1}</td><td><strong>${esc(r.name)}</strong></td><td class="mono">${esc(r.phone)}</td><td>${esc(r.email)}</td><td>${esc(r.city)}</td></tr>
+      `).join('');
+    }
+
+    function downloadCleanedCsv() {
+      const header = 'Name,Phone,Email,City\n';
+      const body = cleanedRows.map(r => `"${r.name}","${r.phone}","${r.email}","${r.city}"`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([header + body], { type: 'text/csv' }));
+      a.download = 'SUNILVH_Cleaned_Data.csv';
+      a.click();
+      showToast('Exported cleaned CSV');
+    }
+
+    function copyCleanedJson() {
+      navigator.clipboard?.writeText(JSON.stringify(cleanedRows, null, 2));
+      showToast('Copied cleaned JSON to clipboard');
+    }
+
+    // --- TAB 4: WHATSAPP BRIEF ESTIMATOR ---
+    function updateEstimate() {
+      const srv = document.getElementById('estService').value;
+      const client = document.getElementById('estClient').value.trim() || 'New Client';
+      const time = document.getElementById('estTimeline').value;
+      const notes = document.getElementById('estNotes').value.trim();
+      const text = `Hello SUNILVH AI (Sunil Kumar),\n\nNew Project Inquiry via SUNILVH Studio:\n• Client: ${client}\n• Service: ${srv}\n• Timeline: ${time}\n• Scope: ${notes}\n\nPlease confirm availability & estimate.`;
+      document.getElementById('waPreview').textContent = text;
+      document.getElementById('waSendBtn').href = `https://wa.me/919430459655?text=${encodeURIComponent(text)}`;
+    }
+
+    function copyWaBrief() {
+      navigator.clipboard?.writeText(document.getElementById('waPreview').textContent);
+      showToast('Copied WhatsApp brief');
+    }
+
+    // Init all interactive modules
+    updateResume();
+    generateSampleImage('portrait');
+    loadMessySample();
+    updateEstimate();
+  </script>
+</body>
+</html>

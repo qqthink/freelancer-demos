@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F0B90B'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%230B0E14' font-family='sans-serif' font-weight='800' font-size='16'%3E%E2%97%86%3C/text%3E%3C/svg%3E" />
+  <title>Binance New-Listing WebSocket Detector &amp; USDT-M Futures Bot — Architecture Preview</title>
+  <meta name="description" content="Interactive low-latency Binance WebSocket new-listing detector & USDT-M Futures/Spot execution simulator with Python asyncio starter code." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --panel: #121722;
+      --panel-2: #181F2E;
+      --border: #253047;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --gold: #F0B90B;
+      --gold-soft: rgba(240, 185, 11, 0.14);
+      --green: #0ECB81;
+      --green-soft: rgba(14, 203, 129, 0.14);
+      --red: #F6465D;
+      --red-soft: rgba(246, 70, 93, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    header {
+      background: #080A0F;
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 700; }
+    .diamond {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--gold); color: #0B0E14;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .status-strip { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    }
+    .pill.live { color: var(--green); border-color: rgba(14,203,129,0.4); background: var(--green-soft); }
+    .pill.gold { color: var(--gold); border-color: rgba(240,185,11,0.4); background: var(--gold-soft); }
+
+    .container { max-width: 1240px; margin: 22px auto 40px; padding: 0 20px; }
+
+    /* Top KPI Strip */
+    .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .metric-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px 16px;
+    }
+    .metric-card span { display: block; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-card strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 23px; margin-top: 4px; }
+    .metric-card small { font-size: 11.5px; color: var(--muted); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 15px; overflow: hidden;
+    }
+    .card-head {
+      background: var(--panel-2); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .card-head h2 { font-size: 15px; }
+    .card-body { padding: 18px; }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 8px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0B0E14; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 12.8px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-gold { background: var(--gold); color: #0B0E14; }
+    .btn-gold:hover { background: #F8C92A; transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Latency Waterfall Log */
+    .terminal {
+      background: #07090E; border: 1px solid #1E293B; border-radius: 11px;
+      padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      min-height: 235px; max-height: 265px; overflow-y: auto; display: grid; gap: 7px; align-content: start;
+    }
+    .log-line { display: flex; gap: 10px; align-items: baseline; }
+    .log-ts { color: var(--gold); min-width: 66px; font-weight: 600; }
+    .log-ok { color: var(--green); }
+    .log-warn { color: #F59E0B; }
+    .log-txt { color: #CBD5E1; }
+
+    /* Pipeline Latency Bar */
+    .pipe-bars { display: grid; gap: 9px; margin-top: 14px; }
+    .pipe-row { display: grid; grid-template-columns: 165px 1fr 56px; gap: 10px; align-items: center; font-size: 12px; }
+    .pipe-track { height: 8px; background: #1E293B; border-radius: 999px; overflow: hidden; }
+    .pipe-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--green)); }
+
+    /* Code Tabs */
+    .code-tabs { display: flex; gap: 6px; }
+    .ctab {
+      padding: 5px 11px; border-radius: 7px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ctab.active { background: var(--gold); color: #0B0E14; border-color: var(--gold); }
+    pre.code-view {
+      background: #07090E; padding: 16px; font-size: 12px; line-height: 1.55;
+      color: #E2E8F0; overflow: auto; max-height: 360px;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--gold); color: #0B0E14;
+      padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="diamond">◆</div>
+      <div>
+        <div>Binance Listing Sniper · Architecture &amp; Risk Console</div>
+        <div style="font-size:11.5px;color:var(--muted);font-family:'Inter',sans-serif;font-weight:400;">Ultra-Low-Latency WebSocket Detector for USDT-M Futures &amp; Spot (Python asyncio)</div>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span class="pill live">● WS Streams Ready</span>
+      <span class="pill gold">Testnet Dry-Run Supported</span>
+      <button class="btn btn-gold" style="padding:7px 14px;font-size:12.5px;" onclick="runSimulation()">▶ Simulate New Listing</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="metrics-row">
+      <div class="metric-card">
+        <span>Target Detection → Order</span>
+        <strong style="color:var(--green);" id="kpiLatency">74 ms</strong>
+        <small>Persistent WS + Keep-Alive Pool</small>
+      </div>
+      <div class="metric-card">
+        <span>Detection Channels</span>
+        <strong style="color:var(--gold);">3-Layer Diff</strong>
+        <small>!miniTicker@arr + !markPrice + exchangeInfo</small>
+      </div>
+      <div class="metric-card">
+        <span>Active Strategy Side</span>
+        <strong id="kpiSide" style="color:var(--green);">LONG · 5x</strong>
+        <small id="kpiRiskSummary">Isolated · TP +12% / SL -4%</small>
+      </div>
+      <div class="metric-card">
+        <span>Simulated Fill Preview</span>
+        <strong id="kpiPnl" style="color:var(--green);">+$148.20</strong>
+        <small id="kpiOrderMeta">500 USDT Margin · IOC Guard</small>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT: STRATEGY CONFIGURATOR -->
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Rule &amp; Risk Configuration (<code>config.yaml</code>)</h2>
+          <span class="pill gold">Zero Hardcoded Keys</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>Execution Environment</label>
+              <select id="cfgEnv" onchange="syncConfig()">
+                <option value="testnet">Testnet (Safe Dry-Run)</option>
+                <option value="mainnet">Mainnet USDT-M + Spot</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Entry Direction Rule</label>
+              <select id="cfgSide" onchange="syncConfig()">
+                <option value="BUY">LONG on New Listing</option>
+                <option value="SELL">SHORT Post-Spike Wick</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Order Margin (USDT)</label>
+              <input type="number" id="cfgUsdt" value="500" min="10" oninput="syncConfig()" />
+            </div>
+            <div class="field">
+              <label>Futures Leverage (Isolated)</label>
+              <input type="number" id="cfgLev" value="5" min="1" max="20" oninput="syncConfig()" />
+            </div>
+            <div class="field">
+              <label>Take-Profit Target (%)</label>
+              <input type="number" id="cfgTp" value="12" min="1" max="200" oninput="syncConfig()" />
+            </div>
+            <div class="field">
+              <label>Stop-Loss Cap (%)</label>
+              <input type="number" id="cfgSl" value="4" min="0.5" max="50" oninput="syncConfig()" />
+            </div>
+            <div class="field">
+              <label>Order Execution Type</label>
+              <select id="cfgOrder" onchange="syncConfig()">
+                <option value="LIMIT_IOC">LIMIT IOC (Slippage Cap)</option>
+                <option value="MARKET">MARKET (Fastest Fill)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Max Slippage Guard (%)</label>
+              <input type="number" id="cfgSlip" value="1.5" step="0.1" min="0.1" oninput="syncConfig()" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="runSimulation()">▶ Run Listing Detection Simulation</button>
+            <button class="btn btn-outline" onclick="copyCode()">Copy Starter Code</button>
+          </div>
+
+          <div class="pipe-bars">
+            <div class="pipe-row"><span>1. WS Symbol Diff</span><div class="pipe-track"><div class="pipe-fill" style="width:18%;"></div></div><span class="mono">14 ms</span></div>
+            <div class="pipe-row"><span>2. Precision &amp; Filter</span><div class="pipe-track"><div class="pipe-fill" style="width:24%;"></div></div><span class="mono">18 ms</span></div>
+            <div class="pipe-row"><span>3. HMAC Sign &amp; POST</span><div class="pipe-track"><div class="pipe-fill" style="width:42%;"></div></div><span class="mono">28 ms</span></div>
+            <div class="pipe-row"><span>4. TP / SL Bracket</span><div class="pipe-track"><div class="pipe-fill" style="width:22%;"></div></div><span class="mono">14 ms</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE EXECUTION WATERFALL -->
+      <div class="card">
+        <div class="card-head">
+          <h2>2. Millisecond Listing-to-Order Execution Trace</h2>
+          <span class="pill live" id="simBadge">Ready · Symbol: NEXAUSDT</span>
+        </div>
+        <div class="card-body">
+          <div class="terminal" id="simTerminal"></div>
+          <div style="margin-top:14px;background:#07090E;border:1px solid #1E293B;border-radius:11px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+              <span>Simulated Post-Listing Price Trajectory &amp; Bracket Trigger</span>
+              <span class="mono" style="color:var(--green);" id="chartCaption">Entry: $0.4200 → TP Armed: $0.4704</span>
+            </div>
+            <svg id="pnlSvg" viewBox="0 0 560 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: PYTHON STARTER ARCHITECTURE -->
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <h2>3. Clean Python <code>asyncio</code> Architecture Preview</h2>
+          <div class="code-tabs">
+            <button class="ctab active" onclick="switchCode('py', this)">listing_bot_core.py</button>
+            <button class="ctab" onclick="switchCode('yaml', this)">config.yaml</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="copyCode()">Copy Active File</button>
+      </div>
+      <pre class="code-view mono" id="codeView"></pre>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    const SYMBOLS = ['NEXAUSDT', 'AEROXUSDT', 'KINETICUSDT', 'SOLARISUSDT'];
+    let simIdx = 0;
+    let activeCodeTab = 'py';
+
+    function getCfg() {
+      return {
+        env: document.getElementById('cfgEnv').value,
+        side: document.getElementById('cfgSide').value,
+        usdt: Number(document.getElementById('cfgUsdt').value) || 500,
+        lev: Number(document.getElementById('cfgLev').value) || 5,
+        tp: Number(document.getElementById('cfgTp').value) || 12,
+        sl: Number(document.getElementById('cfgSl').value) || 4,
+        orderType: document.getElementById('cfgOrder').value,
+        slip: Number(document.getElementById('cfgSlip').value) || 1.5,
+      };
+    }
+
+    function syncConfig() {
+      const c = getCfg();
+      const sideEl = document.getElementById('kpiSide');
+      sideEl.textContent = `${c.side === 'BUY' ? 'LONG' : 'SHORT'} · ${c.lev}x`;
+      sideEl.style.color = c.side === 'BUY' ? 'var(--green)' : 'var(--red)';
+      document.getElementById('kpiRiskSummary').textContent = `Isolated · TP +${c.tp}% / SL -${c.sl}%`;
+      const estPnl = Math.round(c.usdt * c.lev * (c.tp / 100) * 0.49 * 100) / 100;
+      document.getElementById('kpiPnl').textContent = `+$${estPnl.toFixed(2)}`;
+      document.getElementById('kpiOrderMeta').textContent = `${c.usdt} USDT Margin · ${c.orderType} (${c.slip}% cap)`;
+      renderCode();
+      drawPriceChart(c);
+    }
+
+    function drawPriceChart(c) {
+      const entry = 0.42;
+      const mult = c.side === 'BUY' ? 1 : -1;
+      const tpPrice = entry * (1 + mult * (c.tp / 100));
+      const slPrice = entry * (1 - mult * (c.sl / 100));
+      document.getElementById('chartCaption').textContent =
+        `Entry: $${entry.toFixed(4)} | TP: $${tpPrice.toFixed(4)} | SL: $${slPrice.toFixed(4)}`;
+
+      const pts = c.side === 'BUY'
+        ? '20,82 70,74 125,78 190,56 260,60 330,36 410,42 485,22 540,18'
+        : '20,24 75,32 135,28 200,52 270,48 345,70 420,66 490,84 540,88';
+      const stroke = c.side === 'BUY' ? '#0ECB81' : '#F6465D';
+      document.getElementById('pnlSvg').innerHTML = `
+        <line x1="15" y1="22" x2="545" y2="22" stroke="#0ECB81" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+        <line x1="15" y1="56" x2="545" y2="56" stroke="#F0B90B" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+        <line x1="15" y1="88" x2="545" y2="88" stroke="#F6465D" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts}" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="70" cy="${c.side === 'BUY' ? 74 : 32}" r="4.5" fill="#F0B90B"/>
+        <circle cx="485" cy="${c.side === 'BUY' ? 22 : 84}" r="4.5" fill="#0ECB81"/>
+        <text x="20" y="16" fill="#0ECB81" font-size="9.5" font-family="JetBrains Mono">TP TARGET</text>
+        <text x="20" y="51" fill="#F0B90B" font-size="9.5" font-family="JetBrains Mono">ENTRY FILL (+68ms)</text>
+        <text x="20" y="102" fill="#F6465D" font-size="9.5" font-family="JetBrains Mono">STOP-LOSS GUARD</text>
+      `;
+    }
+
+    function runSimulation() {
+      const c = getCfg();
+      const sym = SYMBOLS[simIdx++ % SYMBOLS.length];
+      const host = c.env === 'testnet' ? 'testnet.binancefuture.com' : 'fapi.binance.com';
+      const notional = c.usdt * c.lev;
+      const qty = Math.floor(notional / 0.42);
+      const lat = 64 + Math.floor(Math.random() * 19);
+      document.getElementById('kpiLatency').textContent = `${lat} ms`;
+      document.getElementById('simBadge').textContent = `Executed · ${sym} (${c.env.toUpperCase()})`;
+
+      const lines = [
+        { ts: '+00 ms', cls: 'log-warn', msg: `[WS !markPrice@arr@1s] NEW UNSEEN SYMBOL DETECTED -> ${sym} (mark=$0.4200)` },
+        { ts: '+14 ms', cls: 'log-txt',  msg: `[FILTER] Matched USDT perpetual rule · stepSize=1 tickSize=0.0001 · qty=${qty}` },
+        { ts: '+32 ms', cls: 'log-txt',  msg: `[REST POST ${host}] Set ISOLATED margin & ${c.lev}x leverage on ${sym}` },
+        { ts: `+${lat - 14} ms`, cls: 'log-ok', msg: `[ORDER FILLED] ${c.side} ${qty} ${sym} via ${c.orderType} (maxSlip=${c.slip}%) · avg=$0.4212` },
+        { ts: `+${lat} ms`, cls: 'log-ok', msg: `[BRACKET ARMED] TAKE_PROFIT_MARKET (+${c.tp}%) + STOP_MARKET (-${c.sl}%) reduceOnly=true` },
+        { ts: '+102 ms', cls: 'log-txt', msg: `[AUDIT] Logged trade record to SQLite/CSV + sent Telegram alert (${c.env})` },
+      ];
+      document.getElementById('simTerminal').innerHTML = lines.map(l =>
+        `<div class="log-line"><span class="log-ts">${l.ts}</span><span class="${l.cls}">${l.msg}</span></div>`
+      ).join('');
+      drawPriceChart(c);
+    }
+
+    function getPyCode(c) {
+      return `import asyncio, hashlib, hmac, json, os, time
+import aiohttp, websockets
+
+BASE_URL = "${c.env === 'testnet' ? 'https://testnet.binancefuture.com' : 'https://fapi.binance.com'}"
+WS_URL   = "wss://fstream.binance.com/ws/!markPrice@arr@1s"
+
+class ListingSniperBot:
+    def __init__(self, cfg: dict):
+        self.api_key = os.environ["BINANCE_API_KEY"]
+        self.api_secret = os.environ["BINANCE_API_SECRET"].encode()
+        self.cfg = cfg
+        self.known_symbols: set[str] = set()
+
+    def _sign(self, query: str) -> str:
+        return hmac.new(self.api_secret, query.encode(), hashlib.sha256).hexdigest()
+
+    async def place_futures_entry(self, session: aiohttp.ClientSession, symbol: str, mark_price: float):
+        qty = int((self.cfg["margin_usdt"] * self.cfg["leverage"]) / mark_price)
+        ts = int(time.time() * 1000)
+        # 1. Pre-configured isolated leverage + immediate signed entry order
+        params = f"symbol={symbol}&side=${c.side}&type=${c.orderType === 'MARKET' ? 'MARKET' : 'LIMIT&timeInForce=IOC'}&quantity={qty}&timestamp={ts}"
+        if "${c.orderType}" == "LIMIT_IOC":
+            cap = mark_price * (1 + ${c.side === 'BUY' ? '' : '-'}${c.slip / 100})
+            params += f"&price={cap:.4f}"
+        sig = self._sign(params)
+        async with session.post(
+            f"{BASE_URL}/fapi/v1/order?{params}&signature={sig}",
+            headers={"X-MBX-APIKEY": self.api_key}
+        ) as resp:
+            return await resp.json()
+
+    async def listen(self):
+        # Persistent keep-alive HTTP pool avoids TLS handshake overhead on detection
+        connector = aiohttp.TCPConnector(limit=16, keepalive_timeout=60)
+        async with aiohttp.ClientSession(connector=connector) as session:
+            info = await (await session.get(f"{BASE_URL}/fapi/v1/exchangeInfo")).json()
+            self.known_symbols = {s["symbol"] for s in info["symbols"]}
+            async with websockets.connect(WS_URL, ping_interval=20) as ws:
+                async for raw in ws:
+                    for item in json.loads(raw):
+                        sym = item["s"]
+                        if sym.endswith("USDT") and sym not in self.known_symbols:
+                            self.known_symbols.add(sym)
+                            asyncio.create_task(self.place_futures_entry(session, sym, float(item["p"])))`;
+    }
+
+    function getYamlCode(c) {
+      return `# config.yaml — Clean externalized rules & safety controls
+environment: "${c.env}"            # "testnet" (recommended first) | "mainnet"
+markets:
+  usdt_futures: true
+  spot_mirror: true
+entry_rules:
+  side: "${c.side}"                # "BUY" (Long) | "SELL" (Short)
+  margin_usdt: ${c.usdt}
+  leverage: ${c.lev}
+  margin_type: "ISOLATED"
+  order_type: "${c.orderType}"     # "LIMIT_IOC" | "MARKET"
+  max_slippage_pct: ${c.slip}
+risk_brackets:
+  take_profit_pct: ${c.tp}
+  stop_loss_pct: ${c.sl}
+  reduce_only: true
+detection:
+  ws_futures_mark: "wss://fstream.binance.com/ws/!markPrice@arr@1s"
+  ws_spot_tickers: "wss://stream.binance.com:9443/ws/!miniTicker@arr"
+  exchange_info_refresh_sec: 15`;
+    }
+
+    function switchCode(tab, el) {
+      activeCodeTab = tab;
+      document.querySelectorAll('.ctab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderCode();
+    }
+
+    function renderCode() {
+      const c = getCfg();
+      document.getElementById('codeView').textContent = activeCodeTab === 'py' ? getPyCode(c) : getYamlCode(c);
+    }
+
+    function copyCode() {
+      navigator.clipboard?.writeText(document.getElementById('codeView').textContent);
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    syncConfig();
+    runSimulation();
+  </script>
+</body>
+</html>

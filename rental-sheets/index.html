@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23188038'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='16'%3E%E2%8A%9E%3C/text%3E%3C/svg%3E" />
+  <title>Google Sheets Rental Property Management &amp; Partner Accounting System (Interactive Preview + Apps Script)</title>
+  <meta name="description" content="Live interactive preview of a complete Google Sheets + Google Forms Rental Property & Partner Cash-Balance Accounting System, including 1-click setupRentalWorkbook.gs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sheets: #188038;
+      --sheets-dark: #136B2E;
+      --sheets-soft: #E6F4EA;
+      --bg: #F3F6F4;
+      --surface: #FFFFFF;
+      --border: #DADCE0;
+      --ink: #202124;
+      --muted: #5F6368;
+      --blue: #1A73E8;
+      --blue-soft: #E8F0FE;
+      --amber: #B06000;
+      --amber-soft: #FEF7E0;
+      --red: #C5221F;
+      --red-soft: #FCE8E6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Google Sheets Top Chrome */
+    .sheets-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .sheets-id { display: flex; align-items: center; gap: 12px; }
+    .sheets-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--sheets); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .sheets-title h1 { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .sheets-title span { font-size: 12px; color: var(--muted); }
+    .top-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--sheets-soft); color: var(--sheets-dark); border: 1px solid #B7DFC3;
+    }
+    .pill.lock { background: var(--blue-soft); color: var(--blue); border-color: #C5DCFA; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-green { background: var(--sheets); color: #fff; }
+    .btn-green:hover { background: var(--sheets-dark); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--sheets); color: var(--sheets); }
+
+    /* Formula Bar */
+    .formula-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .cell-ref {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--ink);
+      background: #F1F3F4;
+      padding: 2px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      min-width: 112px;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .fx-mark { font-style: italic; font-weight: 700; color: var(--muted); font-family: Georgia, serif; }
+    .formula-text { font-family: 'JetBrains Mono', monospace; color: var(--sheets-dark); overflow-x: auto; white-space: nowrap; }
+
+    /* Sheet Tabs Strip */
+    .tabs-bar {
+      background: #E8ECEF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px 0;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .sheet-tab {
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sheet-tab:hover { background: rgba(255,255,255,0.5); color: var(--ink); }
+    .sheet-tab.active {
+      background: var(--surface);
+      color: var(--sheets-dark);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+    .tab-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Main Container */
+    .sheet-canvas { max-width: 1240px; margin: 18px auto 34px; padding: 0 20px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .kpi-card:hover { border-color: var(--sheets); box-shadow: 0 4px 12px rgba(24,128,56,0.08); }
+    .kpi-card.highlight { background: var(--sheets-soft); border-color: #81C995; }
+    .kpi-card.admin { background: var(--blue-soft); border-color: #AECBFA; }
+    .kpi-card.partner { background: var(--amber-soft); border-color: #FDD663; }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.15; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Two-column cards */
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      padding: 12px 16px;
+      background: #F8F9FA;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-head h2, .card-head h3 { font-size: 14.5px; font-weight: 700; }
+    .card-body { padding: 16px; }
+
+    /* Spreadsheet Table Style */
+    .grid-table-wrap { overflow-x: auto; }
+    table.sheet-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.sheet-grid th, table.sheet-grid td {
+      padding: 8px 11px;
+      border: 1px solid #E5E7EB;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.sheet-grid th {
+      background: #F1F3F4;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    table.sheet-grid td.num, table.sheet-grid th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    table.sheet-grid tr.total-row td { background: var(--sheets-soft); font-weight: 700; color: var(--sheets-dark); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .b-paid { background: var(--sheets-soft); color: var(--sheets-dark); }
+    .b-part { background: var(--amber-soft); color: var(--amber); }
+    .b-due { background: var(--red-soft); color: var(--red); }
+    .b-admin { background: var(--blue-soft); color: var(--blue); }
+    .b-partner { background: var(--amber-soft); color: var(--amber); }
+
+    /* Interactive Action Bar for Partner Accounting */
+    .sim-bar {
+      background: #FFFDF5;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sim-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Google Forms Mockups */
+    .gform-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 8px solid #673AB7;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .gform-card.exp { border-top-color: #188038; }
+    .gform-field { margin-bottom: 11px; }
+    .gform-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+    .gform-field input, .gform-field select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+    }
+
+    /* Apps Script Box */
+    .code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1E293B;
+    }
+    .code-top {
+      background: #1E293B; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; color: #CBD5E1; flex-wrap: wrap; gap: 8px;
+    }
+    pre#appsScriptCode {
+      padding: 16px; font-size: 12px; line-height: 1.55; max-height: 440px; overflow: auto;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--sheets-dark); color: #fff;
+      padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25); opacity: 0; transform: translateY(10px);
+      transition: all 0.2s; pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sheets-topbar">
+    <div class="sheets-id">
+      <div class="sheets-logo">⊞</div>
+      <div class="sheets-title">
+        <h1>Rental Property Management &amp; Partner Accounting System.gsheet</h1>
+        <span>Live Interactive Blueprint of Your Google Sheets + Google Forms Deliverable (Zero Web App Required)</span>
+      </div>
+    </div>
+    <div class="top-badges">
+      <span class="pill">Auto-Recalculating Formulas</span>
+      <span class="pill lock">🔒 Partner: Form-Submit Only</span>
+      <button class="btn btn-green" onclick="openTab('script')">Get 1-Click Apps Script (.gs)</button>
+    </div>
+  </header>
+
+  <div class="formula-bar">
+    <span class="cell-ref" id="cellRef">Partner!E6</span>
+    <span class="fx-mark">fx</span>
+    <div class="formula-text" id="formulaDisplay">=SUMIFS(Rent_Ledger!H:H,Rent_Ledger!K:K,"Partner") - SUMIFS(Expense_Ledger!F:F,Expense_Ledger!G:G,"Partner") - SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,"Partner→Admin") - SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,"Partner→Bank")</div>
+  </div>
+
+  <div class="tabs-bar" role="tablist">
+    <button class="sheet-tab active" data-tab="dashboard" onclick="openTab('dashboard')"><span class="tab-dot" style="background:#188038"></span>1. Dashboard</button>
+    <button class="sheet-tab" data-tab="partner" onclick="openTab('partner')"><span class="tab-dot" style="background:#D97706"></span>2. Partner_Accounting ★</button>
+    <button class="sheet-tab" data-tab="properties" onclick="openTab('properties')"><span class="tab-dot" style="background:#1A73E8"></span>3. Properties_Rooms &amp; Tenants</button>
+    <button class="sheet-tab" data-tab="forms" onclick="openTab('forms')"><span class="tab-dot" style="background:#673AB7"></span>4. Google Forms &amp; Security</button>
+    <button class="sheet-tab" data-tab="script" onclick="openTab('script')"><span class="tab-dot" style="background:#0F172A"></span>5. setupRentalWorkbook.gs (1-Click)</button>
+  </div>
+
+  <main class="sheet-canvas">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="panel-dashboard" class="panel active">
+      <div class="sim-bar">
+        <div style="font-size:13px;">
+          <strong>Test Live Google Sheets Auto-Calculation:</strong> Click any action to simulate a mobile Google Form submission and watch Admin vs. Partner cash balances &amp; KPIs update instantly.
+        </div>
+        <div class="sim-btns">
+          <button class="btn btn-green" onclick="simPartnerRent()">+ Partner Collects $450 Rent</button>
+          <button class="btn btn-outline" onclick="simPartnerExpense()">+ Partner Pays $120 AC Repair</button>
+          <button class="btn btn-outline" onclick="simHandover()">⇄ Partner Hands Over $500 to Admin</button>
+          <button class="btn btn-outline" onclick="resetLedger()">↺ Reset Sample</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiRow1"></div>
+      <div class="kpi-grid" id="kpiRow2"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Monthly P&amp;L Summary &amp; Previous-Month Comparison</h2>
+            <span class="pill">Security Deposits Excluded from Profit</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-table-wrap">
+              <table class="sheet-grid" id="monthlyPlTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Expense Category Breakdown (Auto-Chart)</h2>
+            <span style="font-size:12px;color:var(--muted);"><code>SUMIFS</code> by Category</span>
+          </div>
+          <div class="card-body" id="expenseChartBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PARTNER ACCOUNTING -->
+    <section id="panel-partner" class="panel">
+      <div class="sim-bar">
+        <div style="font-size:13px;">
+          <strong>MOST IMPORTANT REQUIREMENT — Live Partner Cash-in-Hand Accountability:</strong> Every dollar collected, spent, transferred, or banked updates exact cash currently held by Admin vs. Partner.
+        </div>
+        <div class="sim-btns">
+          <button class="btn btn-green" onclick="simPartnerRent()">+ Partner Collects $450</button>
+          <button class="btn btn-outline" onclick="simPartnerExpense()">+ Partner Pays $120</button>
+          <button class="btn btn-outline" onclick="simHandover()">⇄ Partner → Admin ($500)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Side-by-Side Cash Accountability Ledger (Admin vs. Partner)</h2>
+          <span class="pill">Click any row to inspect exact Google Sheets formula above</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="sheet-grid" id="partnerTable"></table>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Rent Collection Ledger (Form-Fed)</h3>
+            <span class="badge b-paid">Append-Only Sheet</span>
+          </div>
+          <div class="grid-table-wrap">
+            <table class="sheet-grid" id="rentLedgerTable"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Expenses &amp; Cash Transfers</h3>
+            <span class="badge b-part">Category Auto-Totals</span>
+          </div>
+          <div class="grid-table-wrap">
+            <table class="sheet-grid" id="expLedgerTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROPERTIES & TENANTS -->
+    <section id="panel-properties" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Building / Villa Rooms, Bachelor Beds &amp; Tenant Roster</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="font-size:12px;color:var(--muted);font-weight:600;">Filter Building:</label>
+            <select id="bldgFilter" style="padding:5px 10px;border-radius:6px;border:1px solid var(--border);font-size:12.5px;" onchange="renderProperties()">
+              <option value="ALL">All Properties (3 Villas)</option>
+              <option value="Palm Villa A">Palm Villa A</option>
+              <option value="Marina Residence B">Marina Residence B</option>
+              <option value="Garden Court C">Garden Court C</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="sheet-grid" id="propsTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Security Deposit Register (Tracked Separately — Liability, Not Profit)</h3>
+          <span class="pill lock">Excluded from Monthly P&amp;L</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="sheet-grid" id="depositsTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GOOGLE FORMS & SECURITY -->
+    <section id="panel-forms" class="panel">
+      <div class="grid-equal">
+        <div class="gform-card">
+          <div style="font-size:11px;font-weight:700;color:#673AB7;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Mobile Google Form #1 · Auto-Syncs to Rent_Ledger</div>
+          <h3 style="font-size:17px;margin-bottom:12px;">Rent Collection Entry Form</h3>
+          <form onsubmit="submitRentForm(event)">
+            <div class="gform-field">
+              <label>Tenant &amp; Room *</label>
+              <select id="fTenant">
+                <option value="Omar Khalid|Palm Villa A|Room 101|450">Omar Khalid — Palm Villa A (Room 101 · $450)</option>
+                <option value="Bilal Ahmed|Palm Villa A|Room 102|400">Bilal Ahmed — Palm Villa A (Room 102 · $400)</option>
+                <option value="Suresh Nair|Marina Residence B|Room 201|500">Suresh Nair — Marina Residence B (Room 201 · $500)</option>
+                <option value="Tariq Mansoor|Garden Court C|Room 302|450">Tariq Mansoor — Garden Court C (Room 302 · $450)</option>
+              </select>
+            </div>
+            <div class="gform-field">
+              <label>Amount Collected ($) *</label>
+              <input type="number" id="fRentAmt" value="450" min="10" required />
+            </div>
+            <div class="gform-field">
+              <label>Collected By *</label>
+              <select id="fRentBy"><option value="Partner">Partner</option><option value="Admin">Admin</option></select>
+            </div>
+            <div class="gform-field">
+              <label>Payment Method *</label>
+              <select id="fRentMethod"><option>Cash</option><option>Bank Transfer</option><option>Mobile Wallet</option></select>
+            </div>
+            <button type="submit" class="btn btn-green" style="width:100%;justify-content:center;">Submit Rent Form → Auto-Update Sheet</button>
+          </form>
+        </div>
+
+        <div class="gform-card exp">
+          <div style="font-size:11px;font-weight:700;color:#188038;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Mobile Google Form #2 · Auto-Syncs to Expense_Ledger</div>
+          <h3 style="font-size:17px;margin-bottom:12px;">Property Expense Entry Form</h3>
+          <form onsubmit="submitExpForm(event)">
+            <div class="gform-field">
+              <label>Building / Villa *</label>
+              <select id="fExpBldg"><option>Palm Villa A</option><option>Marina Residence B</option><option>Garden Court C</option></select>
+            </div>
+            <div class="gform-field">
+              <label>Expense Category *</label>
+              <select id="fExpCat">
+                <option>Electricity</option><option>Water</option><option>Internet</option><option>Cleaner</option>
+                <option>AC / Fridge Repair</option><option>Plumbing</option><option>Maintenance</option><option>Owner Rent</option><option>Furniture</option><option>Other</option>
+              </select>
+            </div>
+            <div class="gform-field">
+              <label>Amount Paid ($) *</label>
+              <input type="number" id="fExpAmt" value="150" min="1" required />
+            </div>
+            <div class="gform-field">
+              <label>Paid By *</label>
+              <select id="fExpBy"><option value="Partner">Partner</option><option value="Admin">Admin</option></select>
+            </div>
+            <button type="submit" class="btn btn-green" style="width:100%;justify-content:center;">Submit Expense Form → Auto-Update Sheet</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h3>Role-Based Security &amp; Access Control Architecture</h3>
+          <span class="pill lock">Enforced via Google Sheets Protected Ranges + Apps Script</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="sheet-grid">
+            <thead><tr><th>Role</th><th>Google Forms Submit</th><th>View Dashboard</th><th>Edit/Delete Past Records</th><th>Modify Formulas</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Main Admin (Owner)</strong></td><td><span class="badge b-paid">Full Access</span></td><td><span class="badge b-paid">Full Edit</span></td><td><span class="badge b-paid">Full Control</span></td><td><span class="badge b-paid">Owner Only</span></td></tr>
+              <tr><td><strong>Business Partner</strong></td><td><span class="badge b-paid">Mobile Submit Allowed</span></td><td><span class="badge b-admin">View-Only (Optional)</span></td><td><span class="badge b-due">Blocked (Locked)</span></td><td><span class="badge b-due">Blocked (Locked)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: APPS SCRIPT BUILDER -->
+    <section id="panel-script" class="panel">
+      <div class="code-box">
+        <div class="code-top">
+          <div><strong>setupRentalWorkbook.gs</strong> — Paste into Extensions → Apps Script in any blank Google Sheet and click <code>setupRentalSystem()</code></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-green" onclick="copyAppsScript()">Copy Apps Script</button>
+            <button class="btn btn-outline" onclick="downloadAppsScript()">Download .gs File</button>
+          </div>
+        </div>
+        <pre id="appsScriptCode"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const INITIAL_STATE = {
+      properties: [
+        { bldg: 'Palm Villa A', contact: '+971 50 441 1001', room: 'Room 101', cap: 3, rent: 1350, tenants: ['Omar Khalid', 'Faisal Ali', 'Nabil H.'], moveIn: '2026-03-01', deposit: 900, status: 'Occupied' },
+        { bldg: 'Palm Villa A', contact: '+971 50 441 1001', room: 'Room 102', cap: 2, rent: 800, tenants: ['Bilal Ahmed'], moveIn: '2026-06-15', deposit: 400, status: '1 Bed Vacant' },
+        { bldg: 'Marina Residence B', contact: '+971 50 441 2002', room: 'Room 201', cap: 2, rent: 1000, tenants: ['Suresh Nair', 'Deepak R.'], moveIn: '2026-01-10', deposit: 1000, status: 'Occupied' },
+        { bldg: 'Marina Residence B', contact: '+971 50 441 2002', room: 'Room 202', cap: 2, rent: 950, tenants: [], moveIn: '—', deposit: 0, status: 'Vacant Room' },
+        { bldg: 'Garden Court C', contact: '+971 50 441 3003', room: 'Room 301', cap: 3, rent: 1200, tenants: ['Karim Z.', 'Youssef M.', 'Rami S.'], moveIn: '2026-04-01', deposit: 1200, status: 'Occupied' },
+        { bldg: 'Garden Court C', contact: '+971 50 441 3003', room: 'Room 302', cap: 2, rent: 900, tenants: ['Tariq Mansoor', 'Hassan K.'], moveIn: '2026-05-01', deposit: 900, status: 'Occupied' },
+      ],
+      rentLedger: [
+        { id: 'RNT-101', date: '2026-12-01', tenant: 'Omar Khalid + 2', bldg: 'Palm Villa A', room: 'Room 101', due: 1350, paid: 1350, by: 'Admin', method: 'Bank Transfer' },
+        { id: 'RNT-102', date: '2026-12-02', tenant: 'Bilal Ahmed', bldg: 'Palm Villa A', room: 'Room 102', due: 400, paid: 400, by: 'Partner', method: 'Cash' },
+        { id: 'RNT-103', date: '2026-12-03', tenant: 'Suresh Nair + 1', bldg: 'Marina Residence B', room: 'Room 201', due: 1000, paid: 1000, by: 'Partner', method: 'Cash' },
+        { id: 'RNT-104', date: '2026-12-04', tenant: 'Karim Z. + 2', bldg: 'Garden Court C', room: 'Room 301', due: 1200, paid: 1200, by: 'Admin', method: 'Cash' },
+        { id: 'RNT-105', date: '2026-12-05', tenant: 'Tariq Mansoor + 1', bldg: 'Garden Court C', room: 'Room 302', due: 900, paid: 450, by: 'Partner', method: 'Cash' },
+      ],
+      expenses: [
+        { date: '2026-12-02', bldg: 'Palm Villa A', cat: 'Electricity', desc: 'DEWA Monthly Bill', amt: 420, by: 'Admin' },
+        { date: '2026-12-04', bldg: 'Marina Residence B', cat: 'Internet', desc: 'Fiber 500Mbps', amt: 140, by: 'Partner' },
+        { date: '2026-12-06', bldg: 'Garden Court C', cat: 'Cleaner', desc: 'Weekly Deep Clean', amt: 180, by: 'Partner' },
+        { date: '2026-12-07', bldg: 'Palm Villa A', cat: 'AC / Fridge Repair', desc: 'Room 101 AC Gas Refill', amt: 160, by: 'Partner' },
+        { date: '2026-12-08', bldg: 'All Villas', cat: 'Owner Rent', desc: 'Master Lease Installment', amt: 1650, by: 'Admin' },
+      ],
+      transfers: [
+        { date: '2026-12-06', type: 'Partner→Admin', amt: 600, note: 'Cash handover at office' },
+        { date: '2026-12-09', type: 'Admin→Bank', amt: 700, note: 'Business bank deposit slip #4412' },
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE));
+
+    function fmt(n) {
+      const v = Number(n);
+      return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US');
+    }
+    function setFormula(ref, fx) {
+      document.getElementById('cellRef').textContent = ref;
+      document.getElementById('formulaDisplay').textContent = fx;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function openTab(id) {
+      document.querySelectorAll('.sheet-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    }
+
+    function computeMetrics() {
+      const totalBldgs = new Set(state.properties.map(p => p.bldg)).size;
+      const totalRooms = state.properties.length;
+      const totalBeds = state.properties.reduce((a, p) => a + p.cap, 0);
+      const occBeds = state.properties.reduce((a, p) => a + p.tenants.length, 0);
+      const occRooms = state.properties.filter(p => p.tenants.length > 0).length;
+      const expectedRent = state.rentLedger.reduce((a, r) => a + r.due, 0);
+      const rentCollected = state.rentLedger.reduce((a, r) => a + r.paid, 0);
+      const outstanding = Math.max(0, expectedRent - rentCollected);
+      const totalExpenses = state.expenses.reduce((a, e) => a + e.amt, 0);
+      const netProfit = rentCollected - totalExpenses;
+      const totalDeposits = state.properties.reduce((a, p) => a + p.deposit, 0);
+
+      const adminRent = state.rentLedger.filter(r => r.by === 'Admin').reduce((a, r) => a + r.paid, 0);
+      const partnerRent = state.rentLedger.filter(r => r.by === 'Partner').reduce((a, r) => a + r.paid, 0);
+      const adminExp = state.expenses.filter(e => e.by === 'Admin').reduce((a, e) => a + e.amt, 0);
+      const partnerExp = state.expenses.filter(e => e.by === 'Partner').reduce((a, e) => a + e.amt, 0);
+
+      const pToA = state.transfers.filter(t => t.type === 'Partner→Admin').reduce((a, t) => a + t.amt, 0);
+      const aToP = state.transfers.filter(t => t.type === 'Admin→Partner').reduce((a, t) => a + t.amt, 0);
+      const adminBank = state.transfers.filter(t => t.type === 'Admin→Bank').reduce((a, t) => a + t.amt, 0);
+      const partnerBank = state.transfers.filter(t => t.type === 'Partner→Bank').reduce((a, t) => a + t.amt, 0);
+
+      const adminCash = adminRent - adminExp + pToA - aToP - adminBank;
+      const partnerCash = partnerRent - partnerExp - pToA + aToP - partnerBank;
+      const bankBalance = adminBank + partnerBank;
+      const totalCash = adminCash + partnerCash + bankBalance;
+
+      return {
+        totalBldgs, totalRooms, occRooms, vacantRooms: totalRooms - occRooms,
+        totalBeds, occBeds, vacantBeds: totalBeds - occBeds,
+        expectedRent, rentCollected, outstanding, totalExpenses, netProfit, totalDeposits,
+        adminRent, partnerRent, adminExp, partnerExp, pToA, aToP, adminBank, partnerBank,
+        adminCash, partnerCash, bankBalance, totalCash
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+
+      // Dashboard KPIs Row 1 (Cash & Profit)
+      document.getElementById('kpiRow1').innerHTML = `
+        <div class="kpi-card admin" onclick="setFormula('Dashboard!B4','=Partner_Accounting!B7')">
+          <div class="kpi-label">Admin's Cash-in-Hand</div>
+          <div class="kpi-val">${fmt(m.adminCash)}</div>
+          <div class="kpi-sub">Collected ${fmt(m.adminRent)} · Transfers +${fmt(m.pToA)} · Bank -${fmt(m.adminBank)}</div>
+        </div>
+        <div class="kpi-card partner" onclick="setFormula('Dashboard!C4','=Partner_Accounting!C7')">
+          <div class="kpi-label">Partner's Cash-in-Hand</div>
+          <div class="kpi-val">${fmt(m.partnerCash)}</div>
+          <div class="kpi-sub">Collected ${fmt(m.partnerRent)} · Paid Exp -${fmt(m.partnerExp)} · Handed -${fmt(m.pToA)}</div>
+        </div>
+        <div class="kpi-card highlight" onclick="setFormula('Dashboard!D4','=B4+C4+Partner_Accounting!D6')">
+          <div class="kpi-label">Total Business Cash Balance</div>
+          <div class="kpi-val">${fmt(m.totalCash)}</div>
+          <div class="kpi-sub">Cash-in-Hand ${fmt(m.adminCash + m.partnerCash)} + Bank ${fmt(m.bankBalance)}</div>
+        </div>
+        <div class="kpi-card" onclick="setFormula('Dashboard!E4','=SUM(Rent_Ledger!H:H)-SUM(Expense_Ledger!F:F)')">
+          <div class="kpi-label">Monthly Net Profit</div>
+          <div class="kpi-val" style="color:var(--sheets-dark);">${fmt(m.netProfit)}</div>
+          <div class="kpi-sub">Rent ${fmt(m.rentCollected)} − Exp ${fmt(m.totalExpenses)} (Excl. Deposits)</div>
+        </div>
+      `;
+
+      // Dashboard KPIs Row 2 (Occupancy & Rent)
+      document.getElementById('kpiRow2').innerHTML = `
+        <div class="kpi-card" onclick="setFormula('Dashboard!B8','=COUNTUNIQUE(Properties_Rooms!A2:A)')">
+          <div class="kpi-label">Buildings &amp; Rooms</div>
+          <div class="kpi-val">${m.totalBldgs} Villas · ${m.totalRooms} Rooms</div>
+          <div class="kpi-sub">${m.occRooms} Occupied · ${m.vacantRooms} Vacant Room</div>
+        </div>
+        <div class="kpi-card" onclick="setFormula('Dashboard!C8','=SUM(Properties_Rooms!F2:F)&\" / \"&SUM(Properties_Rooms!D2:D)')">
+          <div class="kpi-label">Bachelor Beds Occupancy</div>
+          <div class="kpi-val">${m.occBeds} / ${m.totalBeds} Beds</div>
+          <div class="kpi-sub">${Math.round(m.occBeds/m.totalBeds*100)}% Occupied · ${m.vacantBeds} Available Beds</div>
+        </div>
+        <div class="kpi-card" onclick="setFormula('Dashboard!D8','=SUM(Rent_Ledger!G:G)-SUM(Rent_Ledger!H:H)')">
+          <div class="kpi-label">Outstanding Rent Due</div>
+          <div class="kpi-val" style="color:${m.outstanding > 0 ? 'var(--red)' : 'var(--sheets-dark)'};">${fmt(m.outstanding)}</div>
+          <div class="kpi-sub">Expected ${fmt(m.expectedRent)} · Collected ${fmt(m.rentCollected)}</div>
+        </div>
+        <div class="kpi-card" onclick="setFormula('Dashboard!E8','=SUM(Security_Deposits!D2:D)')">
+          <div class="kpi-label">Security Deposits Held</div>
+          <div class="kpi-val">${fmt(m.totalDeposits)}</div>
+          <div class="kpi-sub">Separate Liability Ledger (Not Profit)</div>
+        </div>
+      `;
+
+      // Monthly P&L Table
+      const prevIncome = 4350, prevExp = 2480, prevNet = prevIncome - prevExp;
+      const deltaNet = m.netProfit - prevNet;
+      document.getElementById('monthlyPlTable').innerHTML = `
+        <thead><tr><th>Line Item</th><th class="num">Nov 2026 (Prev)</th><th class="num">Dec 2026 (Current)</th><th class="num">MoM Variance</th></tr></thead>
+        <tbody>
+          <tr><td>Total Rent Collected</td><td class="num">${fmt(prevIncome)}</td><td class="num">${fmt(m.rentCollected)}</td><td class="num" style="color:var(--sheets-dark);">${m.rentCollected >= prevIncome ? '+' : ''}${fmt(m.rentCollected - prevIncome)}</td></tr>
+          <tr><td>Total Operating Expenses</td><td class="num">${fmt(prevExp)}</td><td class="num">${fmt(m.totalExpenses)}</td><td class="num">${m.totalExpenses >= prevExp ? '+' : ''}${fmt(m.totalExpenses - prevExp)}</td></tr>
+          <tr class="total-row"><td>Net Operating Profit</td><td class="num">${fmt(prevNet)}</td><td class="num">${fmt(m.netProfit)}</td><td class="num">${deltaNet >= 0 ? '+' : ''}${fmt(deltaNet)}</td></tr>
+          <tr><td><em>Security Deposits Held (Liability)</em></td><td class="num">${fmt(m.totalDeposits)}</td><td class="num">${fmt(m.totalDeposits)}</td><td class="num">Excluded</td></tr>
+        </tbody>
+      `;
+
+      // Expense Category Chart (Inline Bar SVG/HTML)
+      const byCat = {};
+      for (const e of state.expenses) byCat[e.cat] = (byCat[e.cat] || 0) + e.amt;
+      const cats = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
+      const maxCat = Math.max(...cats.map(c => c[1]), 1);
+      document.getElementById('expenseChartBox').innerHTML = cats.map(([cat, val]) => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+            <strong>${cat}</strong><span class="mono">${fmt(val)} (${Math.round(val/m.totalExpenses*100)}%)</span>
+          </div>
+          <div style="height:8px;background:#E8ECEF;border-radius:999px;overflow:hidden;">
+            <div style="width:${Math.round(val/maxCat*100)}%;height:100%;background:var(--sheets);border-radius:999px;"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Partner Accounting Table
+      document.getElementById('partnerTable').innerHTML = `
+        <thead>
+          <tr><th>Cash Accountability Line Item</th><th class="num">Main Admin (Owner)</th><th class="num">Business Partner</th><th class="num">Combined Business</th></tr>
+        </thead>
+        <tbody>
+          <tr onclick="setFormula('Partner_Accounting!B2','=SUMIFS(Rent_Ledger!H:H,Rent_Ledger!K:K,\"Admin\")')">
+            <td>(+) Total Rent Collected</td><td class="num">${fmt(m.adminRent)}</td><td class="num">${fmt(m.partnerRent)}</td><td class="num"><strong>${fmt(m.rentCollected)}</strong></td>
+          </tr>
+          <tr onclick="setFormula('Partner_Accounting!B3','=-SUMIFS(Expense_Ledger!F:F,Expense_Ledger!G:G,\"Admin\")')">
+            <td>(−) Total Expenses Paid Out</td><td class="num">-${fmt(m.adminExp)}</td><td class="num">-${fmt(m.partnerExp)}</td><td class="num"><strong>-${fmt(m.totalExpenses)}</strong></td>
+          </tr>
+          <tr onclick="setFormula('Partner_Accounting!B4','=SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,\"Partner→Admin\")-SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,\"Admin→Partner\")')">
+            <td>(±) Internal Cash Handovers (Partner ↔ Admin)</td><td class="num">+${fmt(m.pToA - m.aToP)}</td><td class="num">-${fmt(m.pToA - m.aToP)}</td><td class="num">$0 (Internal)</td>
+          </tr>
+          <tr onclick="setFormula('Partner_Accounting!B5','=-SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,\"Admin→Bank\")')">
+            <td>(−) Cash Deposited into Business Bank</td><td class="num">-${fmt(m.adminBank)}</td><td class="num">-${fmt(m.partnerBank)}</td><td class="num">Bank: ${fmt(m.bankBalance)}</td>
+          </tr>
+          <tr class="total-row" onclick="setFormula('Partner_Accounting!B6','=SUM(B2:B5)')">
+            <td>= CURRENT CASH BALANCE IN HAND</td><td class="num">${fmt(m.adminCash)}</td><td class="num">${fmt(m.partnerCash)}</td><td class="num">Cash+Bank: ${fmt(m.totalCash)}</td>
+          </tr>
+        </tbody>
+      `;
+
+      // Rent Ledger Table
+      document.getElementById('rentLedgerTable').innerHTML = `
+        <thead><tr><th>TX ID</th><th>Tenant</th><th>Room</th><th class="num">Collected</th><th>By</th><th>Status</th></tr></thead>
+        <tbody>
+          ${state.rentLedger.slice().reverse().map(r => {
+            const st = r.paid >= r.due ? '<span class="badge b-paid">Paid</span>' : '<span class="badge b-part">Partial</span>';
+            const who = r.by === 'Admin' ? '<span class="badge b-admin">Admin</span>' : '<span class="badge b-partner">Partner</span>';
+            return `<tr><td class="mono">${r.id}</td><td>${r.tenant}</td><td>${r.room}</td><td class="num">${fmt(r.paid)}</td><td>${who}</td><td>${st}</td></tr>`;
+          }).join('')}
+        </tbody>
+      `;
+
+      // Expense Ledger Table
+      document.getElementById('expLedgerTable').innerHTML = `
+        <thead><tr><th>Date</th><th>Category</th><th>Building</th><th class="num">Amount</th><th>Paid By</th></tr></thead>
+        <tbody>
+          ${state.expenses.slice().reverse().map(e => {
+            const who = e.by === 'Admin' ? '<span class="badge b-admin">Admin</span>' : '<span class="badge b-partner">Partner</span>';
+            return `<tr><td class="mono">${e.date}</td><td><strong>${e.cat}</strong></td><td>${e.bldg}</td><td class="num">${fmt(e.amt)}</td><td>${who}</td></tr>`;
+          }).join('')}
+        </tbody>
+      `;
+
+      renderProperties();
+    }
+
+    function renderProperties() {
+      const f = document.getElementById('bldgFilter').value;
+      const list = f === 'ALL' ? state.properties : state.properties.filter(p => p.bldg === f);
+      document.getElementById('propsTable').innerHTML = `
+        <thead><tr><th>Building / Villa</th><th>Unit Contact</th><th>Room</th><th class="num">Capacity</th><th class="num">Avail Beds</th><th class="num">Monthly Rent</th><th>Tenants Staying</th><th>Status</th></tr></thead>
+        <tbody>
+          ${list.map(p => {
+            const avail = p.cap - p.tenants.length;
+            const bClass = avail === 0 ? 'b-paid' : (p.tenants.length === 0 ? 'b-due' : 'b-part');
+            return `<tr>
+              <td><strong>${p.bldg}</strong></td><td class="mono">${p.contact}</td><td>${p.room}</td>
+              <td class="num">${p.cap}</td><td class="num">${avail}</td><td class="num">${fmt(p.rent)}</td>
+              <td>${p.tenants.length ? p.tenants.join(', ') : '<em style="color:var(--muted);">Vacant</em>'}</td>
+              <td><span class="badge ${bClass}">${p.status}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      `;
+
+      document.getElementById('depositsTable').innerHTML = `
+        <thead><tr><th>Building</th><th>Room</th><th>Tenants</th><th>Move-In Date</th><th class="num">Deposit Held</th><th>Liability Status</th></tr></thead>
+        <tbody>
+          ${state.properties.filter(p => p.deposit > 0).map(p => `
+            <tr><td>${p.bldg}</td><td>${p.room}</td><td>${p.tenants.join(', ')}</td><td class="mono">${p.moveIn}</td><td class="num"><strong>${fmt(p.deposit)}</strong></td><td><span class="badge b-admin">Held (Refundable)</span></td></tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    // Simulations & Forms
+    function simPartnerRent() {
+      state.rentLedger.push({ id: 'RNT-' + (101 + state.rentLedger.length), date: '2026-12-13', tenant: 'Tariq Mansoor (Bal.)', bldg: 'Garden Court C', room: 'Room 302', due: 0, paid: 450, by: 'Partner', method: 'Cash' });
+      renderAll();
+      setFormula('Partner_Accounting!C2', '=SUMIFS(Rent_Ledger!H:H,Rent_Ledger!K:K,"Partner")  // Partner Cash +$450');
+      showToast('Simulated Partner Rent Form: +$450 added to Partner Cash-in-Hand');
+    }
+    function simPartnerExpense() {
+      state.expenses.push({ date: '2026-12-13', bldg: 'Marina Residence B', cat: 'AC / Fridge Repair', desc: 'Compressor capacitor', amt: 120, by: 'Partner' });
+      renderAll();
+      setFormula('Partner_Accounting!C3', '=-SUMIFS(Expense_Ledger!F:F,Expense_Ledger!G:G,"Partner")  // Partner Cash -$120');
+      showToast('Simulated Partner Expense Form: -$120 deducted from Partner Cash-in-Hand');
+    }
+    function simHandover() {
+      state.transfers.push({ date: '2026-12-13', type: 'Partner→Admin', amt: 500, note: 'Partner cash handover' });
+      renderAll();
+      setFormula('Partner_Accounting!B4', '=SUMIFS(Transfers_Bank!D:D,Transfers_Bank!C:C,"Partner→Admin")  // +$500 Admin / -$500 Partner');
+      showToast('Recorded $500 Cash Handover: Partner −$500, Admin +$500');
+    }
+    function resetLedger() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      renderAll();
+      showToast('Reset workbook to sample dataset');
+    }
+
+    function submitRentForm(e) {
+      e.preventDefault();
+      const [tenant, bldg, room] = document.getElementById('fTenant').value.split('|');
+      const amt = Number(document.getElementById('fRentAmt').value);
+      const by = document.getElementById('fRentBy').value;
+      const method = document.getElementById('fRentMethod').value;
+      state.rentLedger.push({ id: 'RNT-' + (101 + state.rentLedger.length), date: '2026-12-13', tenant, bldg, room, due: amt, paid: amt, by, method });
+      renderAll();
+      openTab('partner');
+      showToast(`Google Form synced: ${by} collected ${fmt(amt)} from ${tenant}`);
+    }
+
+    function submitExpForm(e) {
+      e.preventDefault();
+      const bldg = document.getElementById('fExpBldg').value;
+      const cat = document.getElementById('fExpCat').value;
+      const amt = Number(document.getElementById('fExpAmt').value);
+      const by = document.getElementById('fExpBy').value;
+      state.expenses.push({ date: '2026-12-13', bldg, cat, desc: 'Form submission', amt, by });
+      renderAll();
+      openTab('partner');
+      showToast(`Expense Form synced: ${by} paid ${fmt(amt)} (${cat})`);
+    }
+
+    // Real Copy-Pasteable Google Apps Script
+    const APPS_SCRIPT = `/**
+ * Rental Property Management & Partner Accounting System — 1-Click Sheet & Form Builder
+ * Paste into Google Sheets -> Extensions -> Apps Script -> Run setupRentalSystem()
+ */
+function setupRentalSystem() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheets = [
+    'Dashboard', 'Partner_Accounting', 'Properties_Rooms', 'Tenants',
+    'Rent_Ledger', 'Expense_Ledger', 'Transfers_Bank', 'Security_Deposits', 'Monthly_PL'
+  ];
+
+  sheets.forEach((name, idx) => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name, idx);
+    sh.clear();
+  });
+
+  // 1. Setup Headers
+  ss.getSheetByName('Properties_Rooms').appendRow([
+    'Building/Villa', 'Contact Phone', 'Room No', 'Bed Capacity',
+    'Monthly Rent', 'Occupied Beds', 'Available Beds', 'Status', 'Occupants'
+  ]);
+  ss.getSheetByName('Rent_Ledger').appendRow([
+    'TX ID', 'Date', 'Tenant', 'Building', 'Room', 'Rent Month',
+    'Rent Due', 'Amount Collected', 'Remaining Due', 'Payment Method', 'Collected By', 'Status'
+  ]);
+  ss.getSheetByName('Expense_Ledger').appendRow([
+    'Date', 'Building', 'Category', 'Description', 'Payment Method', 'Amount', 'Paid By', 'Receipt URL'
+  ]);
+  ss.getSheetByName('Transfers_Bank').appendRow([
+    'Date', 'Transfer Type (Partner->Admin | Admin->Partner | Admin->Bank | Partner->Bank)', 'Amount', 'Reference'
+  ]);
+  ss.getSheetByName('Security_Deposits').appendRow([
+    'Tenant', 'Building', 'Room', 'Move-In Date', 'Deposit Amount', 'Refund Status'
+  ]);
+
+  // 2. Partner Accounting Live Formulas (MOST IMPORTANT)
+  const pa = ss.getSheetByName('Partner_Accounting');
+  pa.getRange('A1:D6').setValues([
+    ['Partner Cash Accountability Ledger', 'Admin (Owner)', 'Business Partner', 'Total Business'],
+    ['(+) Total Rent Collected', '=SUMIFS(Rent_Ledger!H:H,Rent_Ledger!K:K,"Admin")', '=SUMIFS(Rent_Ledger!H:H,Rent_Ledger!K:K,"Partner")', '=B2+C2'],
+    ['(-) Total Expenses Paid', '=-SUMIFS(Expense_Ledger!F:F,Expense_Ledger!G:G,"Admin")', '=-SUMIFS(Expense_Ledger!F:F,Expense_Ledger!G:G,"Partner")', '=B3+C3'],
+    ['(+/-) Cash Transfers', '=SUMIFS(Transfers_Bank!C:C,Transfers_Bank!B:B,"Partner->Admin")-SUMIFS(Transfers_Bank!C:C,Transfers_Bank!B:B,"Admin->Partner")', '=-B4', '=B4+C4'],
+    ['(-) Deposited to Bank', '=-SUMIFS(Transfers_Bank!C:C,Transfers_Bank!B:B,"Admin->Bank")', '=-SUMIFS(Transfers_Bank!C:C,Transfers_Bank!B:B,"Partner->Bank")', '=-(B5+C5)'],
+    ['= CURRENT CASH IN HAND', '=SUM(B2:B5)', '=SUM(C2:C5)', '=B6+C6+D5']
+  ]);
+  pa.getRange('A1:D1').setBackground('#188038').setFontColor('#FFFFFF').setFontWeight('bold');
+  pa.getRange('A6:D6').setBackground('#E6F4EA').setFontWeight('bold');
+  pa.getRange('B2:D6').setNumberFormat('$#,##0.00');
+
+  // 3. Executive Dashboard KPIs
+  const dash = ss.getSheetByName('Dashboard');
+  dash.getRange('A1:B10').setValues([
+    ['EXECUTIVE RENTAL DASHBOARD', 'LIVE VALUE'],
+    ['Admin Current Cash-in-Hand', '=Partner_Accounting!B6'],
+    ['Partner Current Cash-in-Hand', '=Partner_Accounting!C6'],
+    ['Total Business Cash Balance (Cash + Bank)', '=Partner_Accounting!D6'],
+    ['Total Monthly Rent Collected', '=SUM(Rent_Ledger!H2:H)'],
+    ['Total Outstanding Rent', '=SUM(Rent_Ledger!I2:I)'],
+    ['Total Operating Expenses', '=SUM(Expense_Ledger!F2:F)'],
+    ['Net Operating Profit (Excl. Deposits)', '=B5-B7'],
+    ['Security Deposits Held (Separate Liability)', '=SUM(Security_Deposits!E2:E)'],
+    ['Vacant Beds Available', '=SUM(Properties_Rooms!G2:G)']
+  ]);
+  dash.getRange('A1:B1').setBackground('#188038').setFontColor('#FFFFFF').setFontWeight('bold');
+  dash.getRange('B2:B9').setNumberFormat('$#,##0.00');
+
+  // 4. Auto-Create Mobile-Friendly Google Forms Linked to This Workbook
+  const rentForm = FormApp.create('Rent Collection Form (Mobile)');
+  rentForm.addTextItem().setTitle('Tenant Name').setRequired(true);
+  rentForm.addTextItem().setTitle('Building & Room').setRequired(true);
+  rentForm.addTextItem().setTitle('Amount Collected').setRequired(true);
+  rentForm.addMultipleChoiceItem().setTitle('Collected By').setChoiceValues(['Admin', 'Partner']).setRequired(true);
+  rentForm.addMultipleChoiceItem().setTitle('Payment Method').setChoiceValues(['Cash', 'Bank Transfer', 'Mobile Wallet']).setRequired(true);
+  rentForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+
+  const expForm = FormApp.create('Property Expense Entry Form (Mobile)');
+  expForm.addTextItem().setTitle('Building / Villa').setRequired(true);
+  expForm.addListItem().setTitle('Category').setChoiceValues([
+    'Electricity','Water','Internet','Cleaner','AC/Fridge Repair','Furniture','Plumbing','Maintenance','Owner Rent','Other'
+  ]).setRequired(true);
+  expForm.addTextItem().setTitle('Description').setRequired(true);
+  expForm.addTextItem().setTitle('Amount Paid').setRequired(true);
+  expForm.addMultipleChoiceItem().setTitle('Paid By').setChoiceValues(['Admin', 'Partner']).setRequired(true);
+  expForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+
+  // 5. Lock All Critical Sheets So Partner Cannot Edit/Delete Past Records or Formulas
+  const owner = Session.getEffectiveUser();
+  sheets.forEach((name) => {
+    const protection = ss.getSheetByName(name).protect().setDescription('Admin-Only Lock: ' + name);
+    protection.addEditor(owner);
+    protection.removeEditors(protection.getEditors());
+    if (protection.canDomainEdit()) protection.setDomainEdit(false);
+  });
+
+  Logger.log('Rent Form URL: ' + rentForm.getPublishedUrl());
+  Logger.log('Expense Form URL: ' + expForm.getPublishedUrl());
+}`;
+
+    document.getElementById('appsScriptCode').textContent = APPS_SCRIPT;
+
+    function copyAppsScript() {
+      navigator.clipboard?.writeText(APPS_SCRIPT);
+      showToast('Copied setupRentalWorkbook.gs to clipboard!');
+    }
+    function downloadAppsScript() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([APPS_SCRIPT], { type: 'text/plain' }));
+      a.download = 'setupRentalWorkbook.gs';
+      a.click();
+      showToast('Downloaded setupRentalWorkbook.gs');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
